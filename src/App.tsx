@@ -33,6 +33,7 @@ import { BudgetPanel, RecurringPanel } from "./PlanningPanel";
 import {
   backupOverdue,
   cardCycle,
+  dueRecurrents,
   editDebt,
   matchesSearch,
   movementDebtId,
@@ -278,6 +279,10 @@ export default function App() {
   const [movementAmount, setMovementAmount] = useState(0);
   const [creditCardId, setCreditCardId] = useState("");
   const [currentDay, setCurrentDay] = useState(today());
+  const [recurringRequest, setRecurringRequest] = useState<{
+    id: string;
+    sequence: number;
+  }>();
   useEffect(() => {
     const refresh = () => setCurrentDay(today());
     const interval = window.setInterval(refresh, 60000);
@@ -292,6 +297,7 @@ export default function App() {
   const duePending = (data.pendingMovements ?? []).filter(
     (p) => p.date <= currentDay,
   ).length;
+  const recurringDue = dueRecurrents(data.recurrents, currentDay);
   const [transferDirection, setTransferDirection] =
     useState<NonNullable<Movement["transferDirection"]>>("bank-to-cash");
   const [debtKind, setDebtKind] = useState("normal");
@@ -365,8 +371,10 @@ export default function App() {
   }
   function commitNavigation(section: Tab) {
     setNavigationTarget(null);
-    if (tab === "Movimientos" && section !== "Movimientos")
+    if (tab === "Movimientos" && section !== "Movimientos") {
       setMovementListVisible(false);
+      setRecurringRequest(undefined);
+    }
     setHomeSummaryVisible(false);
     if (section === "Reportes" && typeFilter === "transfer")
       setTypeFilter("all");
@@ -1359,6 +1367,33 @@ export default function App() {
             </div>
           </div>
         </div>
+        {loaded &&
+          recurringDue.length > 0 &&
+          (tab === "Inicio" || tab === "Movimientos") && (
+            <div className="notice recurring-due-notice" role="alert">
+              <span>
+                Tienes {recurringDue.length}{" "}
+                {recurringDue.length === 1
+                  ? "recurrente pendiente"
+                  : "recurrentes pendientes"}
+                .
+              </span>
+              <button
+                type="button"
+                className="text-button"
+                disabled={busy || planningEditing}
+                onClick={() => {
+                  setRecurringRequest((previous) => ({
+                    id: recurringDue[0].id,
+                    sequence: (previous?.sequence ?? 0) + 1,
+                  }));
+                  navigate("Movimientos");
+                }}
+              >
+                Revisar recurrentes
+              </button>
+            </div>
+          )}
         {duePending > 0 && tab !== "Movimientos" && (
           <div className="notice">
             <span>
@@ -1749,6 +1784,8 @@ export default function App() {
               </div>
             </section>
             <RecurringPanel
+              revealRequest={recurringRequest}
+              currentDay={currentDay}
               onEditing={setPlanningEditing}
               data={data}
               suggestions={merchantOptions}

@@ -18,6 +18,7 @@ import {
   backupOverdue,
   budgetSpent,
   cardCycle,
+  dueRecurrents,
   editDebt,
   matchesSearch,
   movementDebtId,
@@ -210,6 +211,35 @@ describe("Presupuestos por consumo", () => {
     ).toThrow();
   });
 });
+describe("Avisos de recurrentes", () => {
+  it("incluye vencidos y del día, omite futuros y pausados y ordena sin modificar la lista", () => {
+    const rules = [
+      rule({ id: "future", nextDate: "2026-12-08" }),
+      rule({ id: "today", nextDate: "2026-12-07" }),
+      rule({ id: "paused", nextDate: "2026-12-01", active: false }),
+      rule({ id: "overdue", nextDate: "2026-12-06" }),
+    ];
+    expect(dueRecurrents(rules, "2026-12-07").map((r) => r.id)).toEqual([
+      "overdue",
+      "today",
+    ]);
+    expect(rules.map((r) => r.id)).toEqual([
+      "future",
+      "today",
+      "paused",
+      "overdue",
+    ]);
+    expect(dueRecurrents(undefined, "2026-12-07")).toEqual([]);
+  });
+  it("mantiene el aviso tras la fecha y lo retira al confirmar el pago", () => {
+    const data = { ...card(), recurrents: [rule({ nextDate: today() })] };
+    expect(dueRecurrents(data.recurrents, today())).toHaveLength(1);
+    const next = registerRecurring(data, data.recurrents[0].id, today());
+    expect(dueRecurrents(next.recurrents, today())).toHaveLength(0);
+    expect(next.movements).toHaveLength(1);
+  });
+});
+
 describe("Recurrentes confirmados", () => {
   it("conserva el día 31 y los años bisiestos al avanzar", () => {
     const jan = rule({ nextDate: "2026-01-31", anchorDay: 31 });

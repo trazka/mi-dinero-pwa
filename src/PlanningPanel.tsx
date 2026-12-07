@@ -153,6 +153,8 @@ export function RecurringPanel({
   busy,
   categories,
   onEditing,
+  revealRequest,
+  currentDay = today(),
 }: {
   data: Data;
   suggestions: string[];
@@ -160,6 +162,8 @@ export function RecurringPanel({
   busy: boolean;
   categories: string[];
   onEditing: (editing: boolean) => void;
+  revealRequest?: { id: string; sequence: number };
+  currentDay?: string;
 }) {
   const [draft, setDraft] = useState<Recurring | null | undefined>(),
     [method, setMethod] = useState("Efectivo");
@@ -168,6 +172,12 @@ export function RecurringPanel({
   const [visible, setVisible] = useState(false);
   const contentId = useId();
   const dateId = useId();
+  useEffect(() => {
+    if (!revealRequest) return;
+    setVisible(true);
+    setExpandedId(revealRequest.id);
+    setDraft(undefined);
+  }, [revealRequest]);
   useEffect(() => {
     onEditing(draft !== undefined);
   }, [draft, onEditing]);
@@ -393,7 +403,7 @@ export function RecurringPanel({
                     <p>
                       {!r.active
                         ? "Pausado · Fecha: "
-                        : r.nextDate <= today()
+                        : r.nextDate <= currentDay
                           ? "Pendiente: "
                           : "Próximo pago: "}
                       <time dateTime={r.nextDate}>
@@ -402,7 +412,7 @@ export function RecurringPanel({
                     </p>
                   </div>
                   <div className="planning-actions recurring-actions">
-                    {r.active && r.nextDate <= today() && (
+                    {r.active && r.nextDate <= currentDay && (
                       <button
                         className="button secondary"
                         aria-label={`Registrar ${r.merchant}`}
