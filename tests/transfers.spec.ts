@@ -8,6 +8,7 @@ import { exportText } from "./export-utils";
 test("retiro y depósito conservan el total, se editan y persisten sin duplicar gastos", async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 13, 12));
   await page.goto("./");
   const nav = page.getByRole("navigation", { name: "Navegación principal" });
   await nav.getByRole("button", { name: "Respaldos", exact: true }).click();
