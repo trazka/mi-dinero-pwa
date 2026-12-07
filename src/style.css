@@ -3486,3 +3486,19 @@ li {
   margin: 0;
   white-space: nowrap;
 }
+
+.recurring-due-notice {
+  background: #fff5df;
+  color: #79521a;
+  border: 1px solid #b8873b;
+}
+.recurring-due-notice .text-button {
+  color: inherit;
+  font-weight: 600;
+  min-height: 44px;
+}
+:root[data-theme="dark"] .recurring-due-notice {
+  background: #352c1d;
+  color: #ffe0a6;
+  border-color: #705a31;
+}

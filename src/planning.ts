@@ -203,6 +203,11 @@ export function nextOccurrence(r: Recurring) {
   }
   return monthDay(d.getUTCFullYear() + 1, d.getUTCMonth(), r.anchorDay);
 }
+export function dueRecurrents(recurrents: Recurring[] = [], date = today()) {
+  return recurrents
+    .filter((r) => r.active && r.nextDate <= date)
+    .sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+}
 export function saveRecurring(data: Data, r: Recurring): Data {
   if (
     !r.merchant.trim() ||
