@@ -178,6 +178,20 @@ test("Nuevo movimiento ofrece Apartado, conserva la fecha y no crea gastos", asy
   await expect(
     page.getByLabel("Establecimiento o concepto", { exact: true }),
   ).toHaveCount(0);
+  await expect(page.getByLabel("Reservar de", { exact: true })).toHaveValue(
+    "cash",
+  );
+  await page.getByLabel("Tipo", { exact: true }).selectOption("expense");
+  await expect(page.getByLabel("Método de pago", { exact: true })).toHaveValue(
+    "Efectivo",
+  );
+  await page.getByLabel("Tipo", { exact: true }).selectOption("saving");
+  await expect(
+    page.getByLabel("Apartado de ahorro", { exact: true }),
+  ).toHaveValue("goal");
+  await expect(page.getByLabel("Reservar de", { exact: true })).toHaveValue(
+    "cash",
+  );
   await page.getByLabel("Importe (MXN)", { exact: true }).fill("1200");
   await page.getByRole("button", { name: "Guardar", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText(

@@ -172,6 +172,9 @@ test("aportar muestra nombres sin desbloquear ni revelar los saldos", async ({
   await expect(
     page.getByLabel("Apartado de ahorro").locator("option:checked"),
   ).toHaveText("Meta confidencial");
+  await expect(page.getByLabel("Reservar de", { exact: true })).toHaveValue(
+    "cash",
+  );
   await expect(page.getByRole("dialog")).not.toContainText("$350.00");
   await expect(page.getByRole("dialog")).not.toContainText("$650.00");
   await page.getByLabel("Importe (MXN)", { exact: true }).fill("50");
