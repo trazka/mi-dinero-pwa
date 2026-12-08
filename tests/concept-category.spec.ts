@@ -3,7 +3,7 @@ import { selectAllMovements } from "./movement-utils";
 import { test, expect } from "@playwright/test";
 import { setBackupFile } from "./backup-utils";
 
-test("elegir concepto carga la última categoría, admite cambiarla y sirve en recurrentes", async ({
+test("categoría antes del concepto, sugerencias filtradas sin cambiarla y edición conservada", async ({
   page,
 }) => {
   await page.goto("./");
@@ -27,6 +27,13 @@ test("elegir concepto carga la última categoría, admite cambiarla y sirve en r
         movements: [
           { ...base, id: "old", date: "2026-11-12", category: "Salud" },
           { ...base, id: "last", date: "2026-11-01", category: "Restaurantes" },
+          {
+            ...base,
+            id: "park",
+            merchant: "Café Parque",
+            date: "2026-11-10",
+            category: "Alimentación",
+          },
         ],
         recurrents: [
           {
@@ -55,9 +62,25 @@ test("elegir concepto carga la última categoría, admite cambiarla y sirve en r
   const category = page
     .getByRole("dialog")
     .getByLabel("Categoría", { exact: true });
+  expect((await category.boundingBox())!.y).toBeLessThan(
+    (await concept.boundingBox())!.y,
+  );
+  await category.selectOption("Salud");
+  await concept.fill("cafe");
+  await expect(
+    page.getByRole("option", { name: "Café Parque", exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("option", { name: "Café Luna", exact: true }).tap();
+  // Este concepto también se usó después en Restaurantes; elegirlo no debe
+  // reemplazar la categoría Salud que seleccionó la persona.
+  await expect(category).toHaveValue("Salud");
+  await category.selectOption("Seguros");
+  await concept.fill("cafe");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
   await concept.fill("seguro");
   await page.getByRole("option", { name: "Seguro anual", exact: true }).tap();
   await expect(category).toHaveValue("Seguros");
+  await category.selectOption("Restaurantes");
   await concept.fill("cafe");
   await page.getByRole("option", { name: "Café Luna", exact: true }).tap();
   await expect(category).toHaveValue("Restaurantes");
@@ -98,4 +121,44 @@ test("elegir concepto carga la última categoría, admite cambiarla y sirve en r
   await expect(
     page.getByLabel("Categoría recurrente", { exact: true }),
   ).toHaveValue("Transporte");
+});
+
+test("admite establecimientos nuevos y la captura TDC conserva la categoría elegida", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page
+    .getByRole("button", { name: "Nuevo movimiento", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  const category = dialog.getByLabel("Categoría", { exact: true });
+  const concept = dialog.getByLabel("Establecimiento o concepto", {
+    exact: true,
+  });
+  await category.selectOption("Transporte");
+  await concept.fill("Lugar completamente nuevo");
+  await expect(dialog.getByRole("listbox")).toHaveCount(0);
+  await dialog.getByLabel("Importe (MXN)", { exact: true }).fill("25");
+  await dialog.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const nav = page.getByRole("navigation", { name: "Navegación principal" });
+  await nav.getByRole("button", { name: "Movimientos", exact: true }).click();
+  await selectAllMovements(page);
+  await expect(
+    page.locator(".movement").filter({ hasText: "Lugar completamente nuevo" }),
+  ).toContainText("Transporte");
+  await page
+    .getByRole("button", { name: "Nuevo movimiento", exact: true })
+    .click();
+  await dialog.getByLabel("Tipo", { exact: true }).selectOption("credit");
+  await category.selectOption("Alimentación");
+  await concept.fill("Lugar");
+  await expect(dialog.getByRole("listbox")).toHaveCount(0);
+  await category.selectOption("Transporte");
+  await concept.fill("lugar");
+  await dialog
+    .getByRole("option", { name: "Lugar completamente nuevo", exact: true })
+    .click();
+  await expect(category).toHaveValue("Transporte");
+  await expect(concept).toHaveValue("Lugar completamente nuevo");
 });

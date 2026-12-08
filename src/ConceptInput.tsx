@@ -27,7 +27,7 @@ export default function ConceptInput({
   useEffect(() => () => clearClickGuard.current?.(), []);
   function suppressGestureClick() {
     clearClickGuard.current?.();
-    // Closing suggestions on pointerup can expose the category select beneath
+    // Closing suggestions on pointerup can expose another form control beneath
     // the finger before Safari dispatches the same gesture's compatibility click.
     const cleanup = () => {
       document.removeEventListener("click", blockClick, true);

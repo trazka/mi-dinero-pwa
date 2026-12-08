@@ -23,7 +23,7 @@ import {
   saveExport,
   type ExportTable,
 } from "./exports";
-import { categoryForConcept } from "./concepts";
+import { conceptsForCategory } from "./concepts";
 import ConceptInput from "./ConceptInput";
 import SavingsPanel from "./SavingsPanel";
 import { freeAmount } from "./savings";
@@ -2617,21 +2617,6 @@ export default function App() {
                     </>
                   ) : (
                     <>
-                      <Field label="Establecimiento o concepto">
-                        <ConceptInput
-                          suggestions={merchantOptions}
-                          onSelectSuggestion={(concept) => {
-                            const category = categoryForConcept(data, concept);
-                            if (category) setMovementCategory(category);
-                          }}
-                          name="merchant"
-                          autoComplete="off"
-                          required
-                          maxLength={120}
-                          defaultValue={modal.movement?.merchant}
-                          placeholder="¿Dónde o de quién?"
-                        />
-                      </Field>
                       <div className="form-grid">
                         <Field label="Categoría">
                           <select
@@ -2645,6 +2630,13 @@ export default function App() {
                             {[
                               ...new Set([
                                 ...categories,
+                                ...data.movements
+                                  .filter((item) => item.type !== "transfer")
+                                  .map((item) => item.category)
+                                  .filter(Boolean),
+                                ...(data.recurrents ?? [])
+                                  .map((item) => item.category)
+                                  .filter(Boolean),
                                 movementCategory,
                                 ...(modal.movement
                                   ? [modal.movement.category]
@@ -2683,6 +2675,20 @@ export default function App() {
                           )}
                         </Field>
                       </div>
+                      <Field label="Establecimiento o concepto">
+                        <ConceptInput
+                          suggestions={conceptsForCategory(
+                            data,
+                            movementCategory,
+                          )}
+                          name="merchant"
+                          autoComplete="off"
+                          required
+                          maxLength={120}
+                          defaultValue={modal.movement?.merchant}
+                          placeholder="¿Dónde o de quién?"
+                        />
+                      </Field>
                       {(movementType === "credit" ||
                         (movementType === "expense" &&
                           movementMethod === "Tarjeta de crédito")) && (

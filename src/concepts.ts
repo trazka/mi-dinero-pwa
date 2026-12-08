@@ -7,6 +7,23 @@ export const normalizeConcept = (value: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("es");
 
+export function conceptsForCategory(data: Data, category: string): string[] {
+  return [
+    ...new Set([
+      ...data.movements
+        .filter(
+          (item) => item.type !== "transfer" && item.category === category,
+        )
+        .map((item) => item.merchant),
+      ...(data.recurrents ?? [])
+        .filter((item) => item.category === category)
+        .map((item) => item.merchant),
+    ]),
+  ]
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, "es"));
+}
+
 export function categoryForConcept(
   data: Data,
   concept: string,
