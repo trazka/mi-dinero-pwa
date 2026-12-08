@@ -2527,7 +2527,7 @@ export default function App() {
                     </>
                   ) : movementType === "saving" ? (
                     <>
-                      <div>
+                      <div key="saving-fields">
                         <Field label="Apartado de ahorro">
                           <select
                             name="savingId"
@@ -2617,7 +2617,7 @@ export default function App() {
                     </>
                   ) : (
                     <>
-                      <div className="form-grid">
+                      <div className="form-grid" key="movement-classification">
                         <Field label="Categoría">
                           <select
                             name="category"
