@@ -12,10 +12,10 @@
     var root = document.documentElement;
     root.dataset.theme = dark ? "dark" : "light";
     root.style.colorScheme = dark ? "dark" : "light";
-    root.style.setProperty("--page-bg", dark ? "#0e1814" : "#f5f7f4");
-    root.style.setProperty("--page-text", dark ? "#e3ede7" : "#243d32");
+    root.style.setProperty("--page-bg", dark ? "#0b1e15" : "#f5f7f4");
+    root.style.setProperty("--page-text", dark ? "#eef8f1" : "#243d32");
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = dark ? "#0e1814" : "#124c38";
+    if (meta) meta.content = dark ? "#0b1e15" : "#124c38";
   }
   window.miDineroTheme = {
     get: function () {

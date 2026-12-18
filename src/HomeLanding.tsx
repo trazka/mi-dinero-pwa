@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRight,
+  ListChecks,
   HandCoins,
   PiggyBank,
   Eye,
@@ -23,7 +23,7 @@ export default function HomeLanding({
     <section className="home-landing" aria-label="Accesos de Inicio">
       <div className="home-shortcuts">
         <button disabled={disabled} onClick={onMovements}>
-          <ArrowLeftRight size={23} />
+          <ListChecks size={23} />
           <span>Consultar movimientos</span>
           <ChevronRight size={20} />
         </button>

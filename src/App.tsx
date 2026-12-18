@@ -55,9 +55,13 @@ import {
   ArrowUpRight,
   Plus,
   Home,
+  ListChecks,
+  Layers,
+  CloudUpload,
+  Landmark,
+  Banknote,
+  ChartNoAxesColumnIncreasing,
   ArrowLeftRight,
-  HandCoins,
-  ChartNoAxesCombined,
   ShieldCheck,
   Download,
   Upload,
@@ -116,11 +120,11 @@ const categories = [
 ];
 const tabs: { name: Tab; icon: typeof Home }[] = [
   { name: "Inicio", icon: Home },
-  { name: "Movimientos", icon: ArrowLeftRight },
-  { name: "Deudas", icon: HandCoins },
+  { name: "Movimientos", icon: ListChecks },
+  { name: "Deudas", icon: Layers },
   { name: "Apartados", icon: PiggyBank },
-  { name: "Reportes", icon: ChartNoAxesCombined },
-  { name: "Respaldos", icon: ShieldCheck },
+  { name: "Reportes", icon: ChartNoAxesColumnIncreasing },
+  { name: "Respaldos", icon: CloudUpload },
 ];
 const dateLabel = (d: string) =>
   new Date(d + "T12:00:00").toLocaleDateString("es-MX", {
@@ -1549,7 +1553,7 @@ export default function App() {
                 onClick={() => showMovements("credit")}
               >
                 <span className="stat-icon debt">
-                  <HandCoins size={20} />
+                  <Layers size={20} />
                 </span>
                 <span>Deuda adquirida</span>
                 <strong>{money(acquired)}</strong>
@@ -1574,7 +1578,7 @@ export default function App() {
               <div className="right-column">
                 <div className="panel debt-summary">
                   <span className="stat-icon debt">
-                    <HandCoins size={22} />
+                    <Layers size={22} />
                   </span>
                   <h2>Deudas pendientes</h2>
                   <strong className="debt-number">{money(pending)}</strong>
@@ -1604,11 +1608,17 @@ export default function App() {
             <section className="panel full-panel wallet-panel">
               <div className="wallet-balances" aria-label="Banco y efectivo">
                 <div>
-                  <span>Banco disponible</span>
+                  <span className="wallet-label">
+                    <Landmark size={24} aria-hidden="true" />
+                    Banco disponible
+                  </span>
                   <strong>{money(wallets.bank)}</strong>
                 </div>
                 <div>
-                  <span>Efectivo disponible</span>
+                  <span className="wallet-label">
+                    <Banknote size={24} aria-hidden="true" />
+                    Efectivo disponible
+                  </span>
                   <strong>{money(wallets.cash)}</strong>
                 </div>
                 {wallets.unassigned !== 0 && (
@@ -1939,7 +1949,7 @@ export default function App() {
             </div>
             {!data.debts.length && (
               <div className="panel empty">
-                <HandCoins size={34} />
+                <Layers size={34} />
                 <h3>Todo empieza con un plan</h3>
                 <p>Agrega tus deudas y lleva el control de cada abono.</p>
                 <button
@@ -2027,7 +2037,7 @@ export default function App() {
                 </div>
               ) : (
                 <div className="empty">
-                  <ChartNoAxesCombined size={32} />
+                  <ChartNoAxesColumnIncreasing size={32} />
                   <h3>Aún no hay datos para este periodo</h3>
                   <p>
                     Agrega movimientos o ajusta los filtros para ver tus
@@ -2242,7 +2252,7 @@ export default function App() {
           <span className="brand-icon">
             <Wallet size={23} />
           </span>
-          mi dinero<span className="brand-dot">.</span>
+          Mi dinero
         </a>
         <p className="nav-label">TU ESPACIO PERSONAL</p>
         <nav>
@@ -2288,19 +2298,18 @@ export default function App() {
               aria-expanded={!sidebarCollapsed}
               onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
             >
-              <img
-                src={`${import.meta.env.BASE_URL}icon-v2.svg`}
-                alt=""
-                width="32"
-                height="32"
+              <Wallet
+                className="brand-wallet"
+                size={32}
+                strokeWidth={1.7}
+                aria-hidden="true"
               />
             </button>
-            <img
-              className="wallet-static"
-              src={`${import.meta.env.BASE_URL}icon-v2.svg`}
-              alt=""
-              width="32"
-              height="32"
+            <Wallet
+              className="wallet-static brand-wallet"
+              size={32}
+              strokeWidth={1.7}
+              aria-hidden="true"
             />
             <span>Mi dinero</span>
           </div>

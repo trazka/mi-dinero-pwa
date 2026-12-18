@@ -1319,8 +1319,8 @@ li {
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  color: #e3ede7;
-  background: #0e1814;
+  color: #eef8f1;
+  background: #0b1e15;
 }
 :root[data-theme="dark"]
   :is(
@@ -1336,24 +1336,24 @@ li {
     select,
     textarea
   ) {
-  background: #18271f;
-  color: #e3ede7;
-  border-color: #35483c;
+  background: #153023;
+  color: #eef8f1;
+  border-color: #42624e;
 }
 :root[data-theme="dark"] :is(.topbar, .sidebar-note) {
-  background: #122019;
-  border-color: #35483c;
+  background: #10271b;
+  border-color: #42624e;
 }
 :root[data-theme="dark"] .mobile-nav {
-  background: #14231df5;
-  border-color: #35483c;
+  background: #0d2419f5;
+  border-color: #42624e;
 }
 :root[data-theme="dark"] :is(.sidebar nav button, .mobile-nav button) {
-  color: #a1b7a6;
+  color: #bfd2c5;
 }
 :root[data-theme="dark"]
   :is(.sidebar nav button.active, .theme-menu button[aria-pressed="true"]) {
-  background: #284635;
+  background: #214c33;
   color: #b3e4bc;
 }
 :root[data-theme="dark"] .mobile-nav button.active {
@@ -1375,7 +1375,7 @@ li {
     .sidebar-bottom,
     .privacy-footer
   ) {
-  color: #a6b9aa;
+  color: #b4cdbd;
 }
 :root[data-theme="dark"]
   :is(
@@ -1389,7 +1389,7 @@ li {
     .row-actions,
     .install ol
   ) {
-  color: #ace0b6;
+  color: #83edaa;
 }
 :root[data-theme="dark"] :is(.tip, .local-note, .summary-strip, .notice) {
   background: #263e2a;
@@ -1397,9 +1397,9 @@ li {
   color: #c3e3b7;
 }
 :root[data-theme="dark"] :is(.button.secondary, .date-toolbar .date-heading) {
-  background: #203729;
-  border-color: #435b46;
-  color: #c2e6c7;
+  background: #1b3a29;
+  border-color: #4c775b;
+  color: #d8f3e1;
 }
 :root[data-theme="dark"]
   :is(
@@ -1479,15 +1479,15 @@ li {
 :root {
   --native-surface: #fff;
   --native-glass: #f5f7f4e8;
-  --native-line: #e2e8df;
-  --native-active: #e3eee1;
+  --native-line: #ccdcd1;
+  --native-active: #dff3e5;
   --native-shadow: 0 3px 18px #1c3c2510;
 }
 :root[data-theme="dark"] {
-  --native-surface: #18271f;
-  --native-glass: #0e1814e8;
-  --native-line: #35483c;
-  --native-active: #284635;
+  --native-surface: #153023;
+  --native-glass: #0b1e15e8;
+  --native-line: #42624e;
+  --native-active: #214c33;
   --native-shadow: 0 3px 18px #00000018;
 }
 @media (max-width: 800px) {
@@ -1925,7 +1925,7 @@ li {
 }
 
 .planning-section {
-  border-bottom: 1px solid var(--native-line, #e2e8df);
+  border-bottom: 1px solid var(--native-line, #ccdcd1);
   padding-bottom: 24px;
   margin-bottom: 24px;
 }
@@ -1953,7 +1953,7 @@ li {
   margin: 0;
 }
 .planning-item {
-  border: 1px solid var(--native-line, #e2e8df);
+  border: 1px solid var(--native-line, #ccdcd1);
   border-radius: 15px;
   padding: 16px;
   margin: 14px 0;
@@ -2049,7 +2049,7 @@ li {
   color: #344f38;
 }
 :root[data-theme="dark"] .planning-form {
-  color: #e3ede7;
+  color: #eef8f1;
 }
 .planning-section summary {
   min-height: 44px;
@@ -2100,7 +2100,7 @@ li {
   background: #f5f7f4;
 }
 :root[data-theme="dark"] .lock-screen {
-  background: #0e1814;
+  background: #0b1e15;
 }
 .lock-card {
   width: min(100%, 440px);
@@ -3003,7 +3003,7 @@ li {
 }
 .report-period {
   padding: 12px 0;
-  border-bottom: 1px solid var(--native-line, #e2e8df);
+  border-bottom: 1px solid var(--native-line, #ccdcd1);
 }
 .report-period h3 {
   font-size: 14px;
@@ -3037,7 +3037,7 @@ li {
 }
 .report-period-values .report-available {
   font-weight: 700;
-  border-top: 1px solid var(--native-line, #e2e8df);
+  border-top: 1px solid var(--native-line, #ccdcd1);
   padding-top: 4px;
 }
 .recurring-meta {
@@ -3073,7 +3073,7 @@ li {
   min-height: 36px;
   max-width: 100%;
   padding: 6px 10px;
-  border: 1px solid var(--native-line, #e2e8df);
+  border: 1px solid var(--native-line, #ccdcd1);
   border-radius: 12px;
   text-align: left;
   font-size: 12px;
@@ -3125,7 +3125,7 @@ li {
 }
 
 .recurring-section {
-  border: 1px solid var(--native-line, #e2e8df);
+  border: 1px solid var(--native-line, #ccdcd1);
   border-radius: 15px;
   padding: 0 14px;
 }
@@ -3222,7 +3222,7 @@ li {
   color: #94a18f;
 }
 :root[data-theme="dark"] .edit-icon {
-  color: #ace0b6;
+  color: #83edaa;
 }
 
 .report-budget {
@@ -3256,7 +3256,7 @@ li {
 .report-filters {
   order: 2;
   margin: 14px 0;
-  border: 1px solid var(--native-line, #e2e8df);
+  border: 1px solid var(--native-line, #ccdcd1);
   border-radius: 15px;
   color: inherit;
 }
@@ -3383,7 +3383,7 @@ li {
 }
 .movement-filters {
   margin: 14px 0;
-  border: 1px solid var(--native-line, #e2e8df);
+  border: 1px solid var(--native-line, #ccdcd1);
   border-radius: 15px;
   color: inherit;
 }
@@ -3501,4 +3501,123 @@ li {
   background: #352c1d;
   color: #ffe0a6;
   border-color: #705a31;
+}
+
+/* Acabado verde menta: misma estructura y controles, iconos de trazo uniforme. */
+:root {
+  --brand-accent: #166a3e;
+  --action-fill: #166a3e;
+  --action-text: #ffffff;
+}
+:root[data-theme="dark"] {
+  --brand-accent: #79f6a6;
+  --action-fill: #79f6a6;
+  --action-text: #092b18;
+}
+.brand-wallet,
+.brand-icon {
+  color: var(--brand-accent);
+}
+.brand-icon {
+  background: transparent;
+}
+:root[data-theme] .home-summary.button.secondary {
+  background: transparent;
+  color: var(--brand-accent);
+  border-color: var(--brand-accent);
+}
+.brand-icon svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.7;
+}
+:root[data-theme] .button:not(.secondary) {
+  background: var(--action-fill);
+  border-color: var(--action-fill);
+  color: var(--action-text);
+  font-weight: 650;
+}
+:root[data-theme] .button:not(.secondary):hover {
+  filter: brightness(0.94);
+}
+:root[data-theme] :is(.mobile-nav, .sidebar nav) button.active {
+  color: var(--brand-accent);
+}
+:root[data-theme="light"] :is(.mobile-nav, .sidebar nav) button:not(.active) {
+  color: #536c5a;
+}
+.mobile-nav button.active::before {
+  background: transparent;
+}
+.mobile-nav button svg,
+.sidebar nav button svg {
+  stroke-width: 1.8;
+}
+.mobile-nav button.active svg {
+  stroke-width: 2.1;
+}
+:root[data-theme] .home-shortcuts svg,
+:root[data-theme] .wallet-label svg {
+  color: var(--brand-accent);
+  stroke-width: 1.8;
+}
+:root[data-theme="dark"] .field > label {
+  color: #e1f0e6;
+}
+:root[data-theme="light"] .field > label {
+  color: #345240;
+}
+:root[data-theme="light"] :is(input, select, textarea, .date-trigger) {
+  border-color: #759781;
+}
+:root[data-theme="dark"] :is(input, select, textarea, .date-trigger) {
+  background: #10281c;
+  border-color: #6c8a75;
+}
+:root[data-theme] :is(input, select, textarea):focus {
+  outline-color: var(--brand-accent);
+}
+:root[data-theme] .panel {
+  border-color: var(--native-line);
+}
+.wallet-panel {
+  padding: 18px;
+}
+.wallet-panel .wallet-balances {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wallet-panel .wallet-balances > div {
+  position: relative;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.wallet-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.wallet-panel .wallet-balances strong {
+  font-size: clamp(18px, 6vw, 28px);
+  font-weight: 700;
+}
+.wallet-panel .wallet-balances > div:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  inset-block: 0;
+  width: 1px;
+  background: var(--native-line);
+}
+.wallet-panel .wallet-balances > div:nth-child(3) {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--native-line);
+  padding-top: 12px;
+}
+.movement-main > .movement-type-tabs {
+  border: 0;
+  background: transparent;
+  padding: 0;
 }

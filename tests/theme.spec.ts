@@ -24,7 +24,7 @@ test("apariencia automática sigue al iPhone, selección manual persiste y funci
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
     "content",
-    "#0e1814",
+    "#0b1e15",
   );
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -51,12 +51,12 @@ test("apariencia automática sigue al iPhone, selección manual persiste y funci
     .click();
   await expect(page.getByRole("dialog")).toHaveCSS(
     "background-color",
-    "rgb(24, 39, 31)",
+    "rgb(21, 48, 35)",
   );
   await page.getByLabel("Fecha", { exact: true }).click();
   await expect(
     page.getByRole("dialog", { name: "Seleccionar fecha", exact: true }),
-  ).toHaveCSS("background-color", "rgb(24, 39, 31)");
+  ).toHaveCSS("background-color", "rgb(21, 48, 35)");
   await page.getByRole("button", { name: "Cerrar calendario" }).click();
   await page.getByRole("button", { name: "Cerrar formulario" }).click();
   await appearance(page, "Automático");
