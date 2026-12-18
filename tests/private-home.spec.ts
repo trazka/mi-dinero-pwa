@@ -56,10 +56,9 @@ test("Inicio no expone cifras ni movimientos y vuelve a ocultarse al regresar", 
     ).toBeVisible();
   };
   await hidden();
-  await expect(page.locator(".app-identity img:visible")).toHaveAttribute(
-    "src",
-    "/mi-dinero-pwa/icon-v2.svg",
-  );
+  await expect(
+    page.locator(".app-identity .brand-wallet:visible"),
+  ).toBeVisible();
   await revealHomeSummary(page);
   await expect(page.locator(".balance-number")).toContainText("$700.00");
   await expect(

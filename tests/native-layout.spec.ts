@@ -12,10 +12,9 @@ test("la interfaz compacta mantiene controles visibles, navegación y formulario
     page.getByRole("button", { name: "Nuevo movimiento", exact: true }),
   ).toBeEnabled();
   // The in-app wallet and the installed launcher are intentionally different.
-  await expect(page.locator(".app-identity img:visible")).toHaveAttribute(
-    "src",
-    "/mi-dinero-pwa/icon-v2.svg",
-  );
+  await expect(
+    page.locator(".app-identity .brand-wallet:visible"),
+  ).toBeVisible();
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
     "href",
     "/mi-dinero-pwa/apple-touch-icon-v5.png",
@@ -150,8 +149,7 @@ test("el menú horizontal se oculta y se muestra sin perder sección ni navegaci
     .getByRole("button", { name: "Apartados", exact: true })
     .click();
   const toggle = page.locator(".sidebar-toggle");
-  await expect(toggle.locator("img")).toBeVisible();
-  await expect(toggle.locator("svg")).toHaveCount(0);
+  await expect(toggle.locator(".brand-wallet")).toBeVisible();
   await expect(page.locator(".wallet-static")).toBeHidden();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const before = await page.locator("main").boundingBox();
