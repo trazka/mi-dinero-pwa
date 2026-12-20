@@ -3631,9 +3631,6 @@ li {
 .wallet-panel .has-vouchers .wallet-label {
   font-size: 11px;
 }
-.wallet-panel .wallet-vouchers {
-  color: var(--brand-accent);
-}
 .wallet-panel .wallet-vouchers::before {
   content: "";
   position: absolute;
