@@ -35,7 +35,7 @@ test("recurrentes compactos, alta arriba y edición debajo del elemento elegido"
   await nav.getByRole("button", { name: "Movimientos", exact: true }).click();
   const items = page.locator(".page .recurring-item");
   const toggle = page.getByRole("button", {
-    name: "Gastos recurrentes",
+    name: "Recurrentes",
     exact: true,
   });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -280,7 +280,7 @@ test("acciones cortas y Registrar solo para recurrentes activos vencidos", async
   await nav.getByRole("button", { name: "Movimientos", exact: true }).click();
   const items = page.locator(".page .recurring-item");
   const toggle = page.getByRole("button", {
-    name: "Gastos recurrentes",
+    name: "Recurrentes",
     exact: true,
   });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");

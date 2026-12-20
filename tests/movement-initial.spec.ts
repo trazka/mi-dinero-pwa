@@ -88,7 +88,7 @@ test("Movimientos empieza sin seleccionar y solo muestra el listado al elegir un
   ).toContainText("Pago pendiente");
   await expect(page.locator(".page .recurring-item")).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Gastos recurrentes", exact: true }),
+    page.getByRole("button", { name: "Recurrentes", exact: true }),
   ).toHaveAttribute("aria-expanded", "false");
   await expect(
     page.getByRole("button", { name: "Limpiar filtros", exact: true }),

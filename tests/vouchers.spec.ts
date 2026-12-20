@@ -5,6 +5,19 @@ import { selectAllMovements } from "./movement-utils";
 import { openReportFilters } from "./report-utils";
 import { revealHomeSummary } from "./home-utils";
 
+async function createVoucher(page: Page) {
+  await expect(page.locator(".page .voucher-panel")).toHaveCount(0);
+  await expect(page.locator(".page .wallet-vouchers")).toHaveCount(0);
+  await page.getByRole("button", { name: "Recurrentes", exact: true }).click();
+  await expect(page.locator(".page .voucher-panel")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Crear recurrente", exact: true })
+    .click();
+  await page
+    .getByLabel("Tipo de recurrente", { exact: true })
+    .selectOption("voucher");
+}
+
 async function seed(page: Page) {
   await page.goto("./");
   await page
@@ -44,8 +57,8 @@ test("configura Vales, confirma el depósito mensual, registra compras y conserv
   await seed(page);
   const nav = page.getByRole("navigation", { name: "Navegación principal" });
   await nav.getByRole("button", { name: "Movimientos", exact: true }).click();
+  await createVoucher(page);
   const panel = page.locator(".page .voucher-panel");
-  await panel.locator(":scope > summary").click();
   await page
     .getByLabel("Nombre de la tarjeta de vales", { exact: true })
     .fill("Mi tarjeta de despensa");
@@ -202,7 +215,7 @@ test("el saldo inicial se acumula, el gasto excesivo se bloquea y Vales no se of
   await page.goto("./");
   const nav = page.getByRole("navigation", { name: "Navegación principal" });
   await nav.getByRole("button", { name: "Movimientos", exact: true }).click();
-  await page.locator(".page .voucher-panel > summary").click();
+  await createVoucher(page);
   await page
     .getByLabel("Saldo inicial de vales (MXN)", { exact: true })
     .fill("1000");

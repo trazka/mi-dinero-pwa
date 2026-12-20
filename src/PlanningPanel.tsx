@@ -1,3 +1,4 @@
+import VoucherPanel from "./VoucherPanel";
 import EditIcon from "./EditIcon";
 import { Plus, Pause, Play, Trash2 } from "lucide-react";
 import { categoryForConcept } from "./concepts";
@@ -161,6 +162,8 @@ export function RecurringPanel({
   onEditing,
   revealRequest,
   currentDay = today(),
+  voucherRequest = 0,
+  onVoucherEditing,
 }: {
   data: Data;
   suggestions: string[];
@@ -170,12 +173,23 @@ export function RecurringPanel({
   onEditing: (editing: boolean) => void;
   revealRequest?: { id: string; sequence: number };
   currentDay?: string;
+  voucherRequest?: number;
+  onVoucherEditing: (editing: boolean) => void;
 }) {
   const [draft, setDraft] = useState<Recurring | null | undefined>(),
     [method, setMethod] = useState("Efectivo");
   const [category, setCategory] = useState(categories[0]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
+  const [kind, setKind] = useState("expense");
+  const [voucherCreate, setVoucherCreate] = useState(0);
+  useEffect(() => {
+    if (voucherRequest > 0) {
+      setVisible(true);
+      setDraft(undefined);
+      setExpandedId(null);
+    }
+  }, [voucherRequest]);
   const contentId = useId();
   const dateId = useId();
   useEffect(() => {
@@ -189,6 +203,8 @@ export function RecurringPanel({
   }, [draft, onEditing]);
   useEffect(() => () => onEditing(false), [onEditing]);
   function edit(rule: Recurring | null) {
+    setKind("expense");
+    setVoucherCreate(0);
     setDraft(rule);
     setExpandedId(rule?.id ?? null);
     setMethod(
@@ -222,136 +238,137 @@ export function RecurringPanel({
     };
     if (await mutate((d) => saveRecurring(d, rule))) setDraft(undefined);
   }
-  const form = draft !== undefined && (
-    <form key={draft?.id ?? "new"} className="planning-form" onSubmit={save}>
-      <h3>{draft ? "Editar recurrente" : "Nuevo recurrente"}</h3>
-      <label>
-        Concepto recurrente
-        <ConceptInput
-          suggestions={suggestions}
-          onSelectSuggestion={(concept) => {
-            const previous = categoryForConcept(data, concept);
-            if (previous) setCategory(previous);
-          }}
-          name="merchant"
-          autoComplete="off"
-          aria-label="Concepto recurrente"
-          maxLength={120}
-          required
-          defaultValue={draft?.merchant}
-        />
-      </label>
-      <label>
-        Importe recurrente (MXN)
-        <MoneyInput
-          name="amount"
-          aria-label="Importe recurrente (MXN)"
-          type="number"
-          inputMode="decimal"
-          min="0.01"
-          max="999999999"
-          step="0.01"
-          required
-          defaultValue={draft?.amount}
-        />
-      </label>
-      <label>
-        Categoría recurrente
-        <select
-          name="category"
-          aria-label="Categoría recurrente"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          {[...new Set([...categories, category])].map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Método recurrente
-        <select
-          aria-label="Método recurrente"
-          value={method}
-          onChange={(e) => setMethod(e.target.value)}
-        >
-          {[
-            "Efectivo",
-            "Tarjeta de débito",
-            "Tarjeta de crédito",
-            "Transferencia",
-            ...(data.vouchers || draft?.method === "Vales" ? ["Vales"] : []),
-            "Otro",
-          ].map((m) => (
-            <option key={m}>{m}</option>
-          ))}
-        </select>
-      </label>
-      {method === "Tarjeta de crédito" && (
+  const form = draft !== undefined &&
+    (draft !== null || kind === "expense") && (
+      <form key={draft?.id ?? "new"} className="planning-form" onSubmit={save}>
+        <h3>{draft ? "Editar recurrente" : "Nuevo recurrente"}</h3>
         <label>
-          Tarjeta recurrente
-          <select
-            name="creditDebtId"
-            aria-label="Tarjeta recurrente"
+          Concepto recurrente
+          <ConceptInput
+            suggestions={suggestions}
+            onSelectSuggestion={(concept) => {
+              const previous = categoryForConcept(data, concept);
+              if (previous) setCategory(previous);
+            }}
+            name="merchant"
+            autoComplete="off"
+            aria-label="Concepto recurrente"
+            maxLength={120}
             required
-            defaultValue={
-              draft?.creditDebtId ??
-              (data.debts.filter((d) => d.kind === "credit").length === 1
-                ? data.debts.find((d) => d.kind === "credit")!.id
-                : "")
-            }
+            defaultValue={draft?.merchant}
+          />
+        </label>
+        <label>
+          Importe recurrente (MXN)
+          <MoneyInput
+            name="amount"
+            aria-label="Importe recurrente (MXN)"
+            type="number"
+            inputMode="decimal"
+            min="0.01"
+            max="999999999"
+            step="0.01"
+            required
+            defaultValue={draft?.amount}
+          />
+        </label>
+        <label>
+          Categoría recurrente
+          <select
+            name="category"
+            aria-label="Categoría recurrente"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
           >
-            <option value="" disabled>
-              Selecciona una tarjeta
-            </option>
-            {data.debts.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.creditor}
-              </option>
+            {[...new Set([...categories, category])].map((c) => (
+              <option key={c}>{c}</option>
             ))}
           </select>
         </label>
-      )}
-      <label>
-        Frecuencia
-        <select
-          name="frequency"
-          aria-label="Frecuencia"
-          defaultValue={draft?.frequency ?? "monthly"}
-        >
-          <option value="weekly">Semanal</option>
-          <option value="monthly">Mensual</option>
-          <option value="yearly">Anual</option>
-        </select>
-      </label>
-      <div className="field">
-        <label htmlFor={dateId}>Próxima fecha</label>
-        <DatePicker
-          id={dateId}
-          name="date"
-          required
-          defaultValue={draft?.nextDate ?? today()}
-        />
-      </div>
-      <div className="planning-actions recurring-form-actions">
-        <button
-          type="button"
-          className="button secondary"
-          onClick={() => setDraft(undefined)}
-          aria-label="Cancelar recurrente"
-        >
-          Cancelar
-        </button>
-        <button
-          className="button"
-          disabled={busy}
-          aria-label="Guardar recurrente"
-        >
-          Guardar
-        </button>
-      </div>
-    </form>
-  );
+        <label>
+          Método recurrente
+          <select
+            aria-label="Método recurrente"
+            value={method}
+            onChange={(e) => setMethod(e.target.value)}
+          >
+            {[
+              "Efectivo",
+              "Tarjeta de débito",
+              "Tarjeta de crédito",
+              "Transferencia",
+              ...(data.vouchers || draft?.method === "Vales" ? ["Vales"] : []),
+              "Otro",
+            ].map((m) => (
+              <option key={m}>{m}</option>
+            ))}
+          </select>
+        </label>
+        {method === "Tarjeta de crédito" && (
+          <label>
+            Tarjeta recurrente
+            <select
+              name="creditDebtId"
+              aria-label="Tarjeta recurrente"
+              required
+              defaultValue={
+                draft?.creditDebtId ??
+                (data.debts.filter((d) => d.kind === "credit").length === 1
+                  ? data.debts.find((d) => d.kind === "credit")!.id
+                  : "")
+              }
+            >
+              <option value="" disabled>
+                Selecciona una tarjeta
+              </option>
+              {data.debts.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.creditor}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          Frecuencia
+          <select
+            name="frequency"
+            aria-label="Frecuencia"
+            defaultValue={draft?.frequency ?? "monthly"}
+          >
+            <option value="weekly">Semanal</option>
+            <option value="monthly">Mensual</option>
+            <option value="yearly">Anual</option>
+          </select>
+        </label>
+        <div className="field">
+          <label htmlFor={dateId}>Próxima fecha</label>
+          <DatePicker
+            id={dateId}
+            name="date"
+            required
+            defaultValue={draft?.nextDate ?? today()}
+          />
+        </div>
+        <div className="planning-actions recurring-form-actions">
+          <button
+            type="button"
+            className="button secondary"
+            onClick={() => setDraft(undefined)}
+            aria-label="Cancelar recurrente"
+          >
+            Cancelar
+          </button>
+          <button
+            className="button"
+            disabled={busy}
+            aria-label="Guardar recurrente"
+          >
+            Guardar
+          </button>
+        </div>
+      </form>
+    );
   return (
     <section className="planning-section recurring-section">
       <div className="planning-heading">
@@ -365,11 +382,12 @@ export function RecurringPanel({
               if (visible) {
                 setDraft(undefined);
                 setExpandedId(null);
+                setVoucherCreate(0);
               }
               setVisible(!visible);
             }}
           >
-            <span>Gastos recurrentes</span>
+            <span>Recurrentes</span>
           </button>
         </h2>
         {visible && (
@@ -386,7 +404,43 @@ export function RecurringPanel({
       <div id={contentId} hidden={!visible}>
         {visible && (
           <>
-            <p className="helper">Confirma cada pago para registrarlo.</p>
+            <p className="helper">
+              Confirma cada pago o depósito para registrarlo.
+            </p>
+            {draft === null && (
+              <label className="recurring-kind">
+                Tipo de recurrente
+                <select
+                  aria-label="Tipo de recurrente"
+                  value={kind}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setKind(e.target.value);
+                    if (e.target.value === "voucher")
+                      setVoucherCreate((n) => n + 1);
+                  }}
+                >
+                  <option value="expense">Gasto recurrente</option>
+                  <option value="voucher">Depósito de vales</option>
+                </select>
+              </label>
+            )}
+            {(draft !== null || kind === "voucher") &&
+              (data.vouchers || (draft === null && kind === "voucher")) && (
+                <VoucherPanel
+                  data={data}
+                  mutate={mutate}
+                  busy={busy}
+                  currentDay={currentDay}
+                  revealRequest={voucherRequest}
+                  createRequest={voucherCreate}
+                  onSettingsClose={() => {
+                    setDraft(undefined);
+                    setKind("expense");
+                  }}
+                  onEditing={onVoucherEditing}
+                />
+              )}
             {draft === null && form}
             {(data.recurrents ?? []).map((r) => (
               <article className="planning-item recurring-item" key={r.id}>
