@@ -16,6 +16,7 @@ export type Movement = {
   creditPaymentDebtId?: string;
   recurringId?: string;
   recurringDate?: string;
+  voucherDepositDate?: string;
 };
 export type Payment = {
   id: string;
@@ -74,6 +75,13 @@ export type Saving = {
     wallet?: WalletKey;
   }[];
 };
+export type VoucherAccount = {
+  name: string;
+  initialBalance: number;
+  monthlyAmount?: number;
+  depositDay?: number;
+  nextDeposit?: string;
+};
 export type Data = {
   version: 2;
   movements: Movement[];
@@ -83,6 +91,7 @@ export type Data = {
   recurrents?: Recurring[];
   pendingMovements?: PendingMovement[];
   lastBackupAt?: string;
+  vouchers?: VoucherAccount;
 };
 export const empty = (): Data => ({ version: 2, movements: [], debts: [] });
 export const money = (n: number) =>
@@ -106,9 +115,49 @@ export const cents = (v: number) =>
 export const expenseAmount = (m: Movement) =>
   m.type === "expense" && !m.creditDebtId ? m.amount : 0;
 
+export const isVoucherMethod = (method: string) =>
+  method.trim().toLocaleLowerCase("es") === "vales";
+export const isVoucherMovement = (m: Movement) =>
+  m.type !== "transfer" && isVoucherMethod(m.method);
+export function voucherBalance(data: Data): number {
+  return (
+    (Math.round((data.vouchers?.initialBalance ?? 0) * 100) +
+      data.movements
+        .filter(isVoucherMovement)
+        .reduce(
+          (sum, m) =>
+            sum + (m.type === "income" ? 1 : -1) * Math.round(m.amount * 100),
+          0,
+        )) /
+    100
+  );
+}
+export function validVoucherAccount(account: VoucherAccount): boolean {
+  return (
+    !!account &&
+    typeof account.name === "string" &&
+    !!account.name.trim() &&
+    account.name.length <= 120 &&
+    Number.isFinite(account.initialBalance) &&
+    account.initialBalance >= 0 &&
+    account.initialBalance <= 999999999 &&
+    Math.abs(
+      account.initialBalance * 100 - Math.round(account.initialBalance * 100),
+    ) < 0.0001 &&
+    (account.monthlyAmount === undefined
+      ? account.depositDay === undefined && account.nextDeposit === undefined
+      : cents(account.monthlyAmount) &&
+        validDate(account.nextDeposit) &&
+        Number.isInteger(account.depositDay) &&
+        account.depositDay! >= 1 &&
+        account.depositDay! <= 31)
+  );
+}
+
 export function walletBalances(data: Data) {
   const totals = { bank: 0, cash: 0, unassigned: 0 };
   for (const movement of data.movements) {
+    if (isVoucherMovement(movement)) continue;
     const amount = Math.round(movement.amount * 100);
     if (movement.type === "transfer") {
       const sign = movement.transferDirection === "bank-to-cash" ? 1 : -1;
@@ -202,7 +251,8 @@ export const transferRoute = (m: Movement) =>
     : { from: "Efectivo", to: "Banco", label: "Depósito al banco" };
 function validTransfer(m: Movement) {
   return m.type === "transfer"
-    ? ["bank-to-cash", "cash-to-bank"].includes(m.transferDirection ?? "") &&
+    ? !isVoucherMethod(m.method) &&
+        ["bank-to-cash", "cash-to-bank"].includes(m.transferDirection ?? "") &&
         !m.paymentId &&
         !m.creditDebtId &&
         !m.creditPaymentDebtId &&
@@ -256,6 +306,10 @@ export function payDebt(
   };
 }
 function assertBalances(data: Data): Data {
+  if (data.vouchers && Math.round(voucherBalance(data) * 100) < 0)
+    throw Error(
+      "El movimiento dejaría un saldo de vales negativo. Revisa el importe o los depósitos registrados.",
+    );
   if (data.debts.some((d) => balance(d) < 0))
     throw Error(
       "Primero revierte los abonos de esta deuda antes de reducir o eliminar la compra.",
@@ -265,6 +319,17 @@ function assertBalances(data: Data): Data {
 export function saveMovement(data: Data, movement: Movement): Data {
   data = allocateLegacySavings(data);
   const old = data.movements.find((m) => m.id === movement.id);
+  if (isVoucherMovement(movement) && !data.vouchers)
+    throw Error("Configura primero tu tarjeta de vales en Movimientos.");
+  if (
+    (movement.voucherDepositDate || old?.voucherDepositDate) &&
+    (movement.type !== "income" ||
+      !isVoucherMovement(movement) ||
+      !validDate(old?.voucherDepositDate ?? movement.voucherDepositDate) ||
+      movement.recurringId ||
+      movement.creditDebtId)
+  )
+    throw Error("El depósito mensual debe conservarse como ingreso en Vales.");
   if (old?.paymentId || movement.paymentId || movement.creditPaymentDebtId)
     throw Error("Los abonos se corrigen desde su deuda.");
   if (
@@ -310,6 +375,7 @@ export function saveMovement(data: Data, movement: Movement): Data {
       "Selecciona la deuda o tarjeta a la que corresponde la compra.",
     );
   const m = { ...movement };
+  if (old?.voucherDepositDate) m.voucherDepositDate = old.voucherDepositDate;
   if (old?.recurringId) {
     m.recurringId = old.recurringId;
     m.recurringDate = old.recurringDate;
@@ -372,8 +438,11 @@ export function validPending(p: PendingMovement) {
     !p.creditPaymentDebtId &&
     !p.recurringId &&
     !p.recurringDate &&
+    !p.voucherDepositDate &&
+    (!isVoucherMethod(p.method) || ["income", "expense"].includes(p.type)) &&
     (p.type === "transfer"
-      ? ["bank-to-cash", "cash-to-bank"].includes(p.transferDirection ?? "")
+      ? !isVoucherMethod(p.method) &&
+        ["bank-to-cash", "cash-to-bank"].includes(p.transferDirection ?? "")
       : p.transferDirection === undefined) &&
     (["payment", "saving"].includes(p.type)
       ? str(p.targetId) && !!p.targetId
@@ -402,6 +471,9 @@ export function validateBackup(input: unknown): Data {
   )
     return fail();
   const ids = new Set<string>();
+  if (d.vouchers !== undefined && !validVoucherAccount(d.vouchers))
+    return fail();
+  const voucherDeposits = new Set<string>();
   const unique = (id: unknown) => {
     if (!str(id) || !id || ids.has(id)) fail();
     ids.add(id as string);
@@ -418,6 +490,20 @@ export function validateBackup(input: unknown): Data {
     )
       return fail();
     unique(m.id);
+    if (isVoucherMovement(m) && m.paymentId) return fail();
+    if (m.voucherDepositDate !== undefined) {
+      if (
+        !validDate(m.voucherDepositDate) ||
+        m.type !== "income" ||
+        !isVoucherMovement(m) ||
+        m.paymentId ||
+        m.creditDebtId ||
+        m.recurringId ||
+        voucherDeposits.has(m.voucherDepositDate)
+      )
+        return fail();
+      voucherDeposits.add(m.voucherDepositDate);
+    }
     if (m.paymentId !== undefined && !str(m.paymentId)) return fail();
   }
   const links = new Set<string>();
@@ -628,6 +714,13 @@ export function validateBackup(input: unknown): Data {
     d.lastBackupAt !== undefined &&
     (typeof d.lastBackupAt !== "string" ||
       !Number.isFinite(Date.parse(d.lastBackupAt)))
+  )
+    return fail();
+  if (
+    d.vouchers &&
+    (Math.round(voucherBalance(d) * 100) < 0 ||
+      (d.vouchers.nextDeposit &&
+        [...voucherDeposits].some((date) => date >= d.vouchers!.nextDeposit!)))
   )
     return fail();
   return { ...structuredClone(d), version: 2 };

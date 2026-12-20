@@ -1,5 +1,7 @@
 import { useRevealExpanded } from "./useRevealExpanded";
 import RecurringReport from "./RecurringReport";
+import VoucherPanel from "./VoucherPanel";
+import { voucherDepositDue } from "./vouchers";
 import EditIcon from "./EditIcon";
 import MsiFields from "./MsiFields";
 import MsiProjection from "./MsiProjection";
@@ -60,6 +62,7 @@ import {
   CloudUpload,
   Landmark,
   Banknote,
+  Ticket,
   ChartNoAxesColumnIncreasing,
   ArrowLeftRight,
   ShieldCheck,
@@ -78,6 +81,9 @@ import {
   expenseAmount,
   availableWalletBalances,
   walletNames,
+  voucherBalance,
+  isVoucherMovement,
+  isVoucherMethod,
   type WalletKey,
   transferRoute,
   cents,
@@ -272,6 +278,7 @@ export default function App() {
   const [updating, setUpdating] = useState(false);
   const [savingCreating, setSavingCreating] = useState(false);
   const [planningEditing, setPlanningEditing] = useState(false);
+  const [voucherEditing, setVoucherEditing] = useState(false);
   const [movementType, setMovementType] = useState<
     Movement["type"] | "credit" | "payment" | "saving"
   >("expense");
@@ -283,6 +290,7 @@ export default function App() {
   const [movementAmount, setMovementAmount] = useState(0);
   const [creditCardId, setCreditCardId] = useState("");
   const [currentDay, setCurrentDay] = useState(today());
+  const [voucherRequest, setVoucherRequest] = useState(0);
   const [recurringRequest, setRecurringRequest] = useState<{
     id: string;
     sequence: number;
@@ -322,7 +330,11 @@ export default function App() {
           ? "credit"
           : (modal.movement?.type ?? modal.initialType ?? "expense"),
       );
-      setMovementMethod(modal.movement?.method ?? "Efectivo");
+      setMovementMethod(
+        modal.movement && isVoucherMethod(modal.movement.method)
+          ? "Vales"
+          : (modal.movement?.method ?? "Efectivo"),
+      );
       setTransferDirection(modal.movement?.transferDirection ?? "bank-to-cash");
       setMovementCategory(modal.movement?.category ?? categories[0]);
     }
@@ -343,7 +355,7 @@ export default function App() {
     previewContentRef,
     tab,
     tabs: tabs.map((item) => item.name),
-    blocked: !!modal || planningEditing || !loaded || busy,
+    blocked: !!modal || planningEditing || voucherEditing || !loaded || busy,
     prepare: (next) => flushSync(() => setPreviewTab(next)),
     confirm: (next) =>
       flushSync(() => {
@@ -378,6 +390,7 @@ export default function App() {
     if (tab === "Movimientos" && section !== "Movimientos") {
       setMovementListVisible(false);
       setRecurringRequest(undefined);
+      setVoucherRequest(0);
     }
     setHomeSummaryVisible(false);
     if (section === "Reportes" && typeFilter === "transfer")
@@ -662,9 +675,12 @@ export default function App() {
     }
   }
   const incomes = data.movements
-      .filter((m) => m.type === "income")
+      .filter((m) => m.type === "income" && !isVoucherMovement(m))
       .reduce((s, m) => s + m.amount, 0),
-    expenses = data.movements.reduce((s, m) => s + expenseAmount(m), 0),
+    expenses = data.movements.reduce(
+      (s, m) => s + (!isVoucherMovement(m) ? expenseAmount(m) : 0),
+      0,
+    ),
     pending = data.debts.reduce((s, d) => s + balance(d), 0);
   useEffect(() => {
     pageRef.current?.scrollTo({ top: 0 });
@@ -689,6 +705,7 @@ export default function App() {
     .reverse()
     .sort((a, b) => b.date.localeCompare(a.date));
   const wallets = availableWalletBalances(data);
+  const hasVouchers = !!data.vouchers || data.movements.some(isVoucherMovement);
   const transferSourceWallets =
     modal?.kind === "movement" && modal.movement
       ? availableWalletBalances({
@@ -864,7 +881,10 @@ export default function App() {
         (!to || m.date <= to) &&
         (!category || m.category === category) &&
         matchesSearch(m, search) &&
-        (!methodFilter || m.method === methodFilter) &&
+        (!methodFilter ||
+          (isVoucherMethod(methodFilter)
+            ? isVoucherMovement(m)
+            : m.method === methodFilter)) &&
         (!debtFilter || movementDebtId(data, m) === debtFilter),
     );
     const reportColumns = (
@@ -874,14 +894,18 @@ export default function App() {
           label: "Ingresos",
           summary: "Ingresos filtrados",
           total: filtered
-            .filter((m) => m.type === "income")
+            .filter((m) => m.type === "income" && !isVoucherMovement(m))
             .reduce((total, m) => total + m.amount, 0),
         },
         {
           key: "expense",
           label: "Egresos",
           summary: "Egresos filtrados",
-          total: filtered.reduce((total, m) => total + expenseAmount(m), 0),
+          total: filtered.reduce(
+            (total, m) =>
+              total + (!isVoucherMovement(m) ? expenseAmount(m) : 0),
+            0,
+          ),
         },
         {
           key: "acquired",
@@ -891,6 +915,24 @@ export default function App() {
             (total, m) => total + acquiredDebtAmount(m),
             0,
           ),
+        },
+        {
+          key: "voucherIncome",
+          label: "Vales recibidos",
+          summary: "Vales recibidos",
+          total:
+            filtered
+              .filter((m) => isVoucherMovement(m) && m.type === "income")
+              .reduce((n, m) => n + Math.round(m.amount * 100), 0) / 100,
+        },
+        {
+          key: "voucherExpense",
+          label: "Vales gastados",
+          summary: "Vales gastados",
+          total:
+            filtered
+              .filter((m) => isVoucherMovement(m) && m.type === "expense")
+              .reduce((n, m) => n + Math.round(m.amount * 100), 0) / 100,
         },
       ] as const
     ).filter((column) => column.total > 0);
@@ -928,10 +970,14 @@ export default function App() {
       (total, m) =>
         total +
         (typeFilter === "income" || typeFilter === "transfer"
-          ? m.amount
+          ? typeFilter === "income" && isVoucherMovement(m)
+            ? 0
+            : m.amount
           : typeFilter === "credit"
             ? acquiredDebtAmount(m)
-            : expenseAmount(m)),
+            : isVoucherMovement(m)
+              ? 0
+              : expenseAmount(m)),
       0,
     );
 
@@ -1166,7 +1212,7 @@ export default function App() {
       value:
         column.key === "expense" && generalReport
           ? reportUsed
-          : (g: ReportGroup) => g[column.key],
+          : (g: ReportGroup) => g[column.key] ?? 0,
     }));
     if (hasSavingActivity && !reportFields.some((f) => f.key === "expense")) {
       const index = reportFields.some((f) => f.key === "income") ? 1 : 0;
@@ -1200,6 +1246,11 @@ export default function App() {
           ...reportFields.map((f) => f.value(g)),
         ]),
       moneyColumns: reportFields.map((_, i) => i + 1),
+      ...(hasVouchers && (!methodFilter || isVoucherMethod(methodFilter))
+        ? {
+            note: `Saldo actual de vales (todo el historial): ${money(voucherBalance(data))}.`,
+          }
+        : {}),
     };
     const filters = (
       <div className="filters">
@@ -1266,6 +1317,7 @@ export default function App() {
                               ? ["Tarjeta de crédito"]
                               : []),
                             "Transferencia",
+                            ...(data.vouchers ? ["Vales"] : []),
                             "Otro",
                             ...typeMovements.map((m) => m.method),
                           ],
@@ -1372,6 +1424,26 @@ export default function App() {
           </div>
         </div>
         {loaded &&
+          voucherDepositDue(data, currentDay) &&
+          (tab === "Inicio" || tab === "Movimientos") && (
+            <div className="notice" role="alert">
+              <span>
+                Tu depósito mensual de vales está pendiente de confirmar.
+              </span>
+              <button
+                type="button"
+                className="text-button"
+                disabled={busy || planningEditing || voucherEditing}
+                onClick={() => {
+                  setVoucherRequest((n) => n + 1);
+                  navigate("Movimientos");
+                }}
+              >
+                Revisar depósito de vales
+              </button>
+            </div>
+          )}
+        {loaded &&
           recurringDue.length > 0 &&
           (tab === "Inicio" || tab === "Movimientos") && (
             <div className="notice recurring-due-notice" role="alert">
@@ -1385,7 +1457,7 @@ export default function App() {
               <button
                 type="button"
                 className="text-button"
-                disabled={busy || planningEditing}
+                disabled={busy || planningEditing || voucherEditing}
                 onClick={() => {
                   setRecurringRequest((previous) => ({
                     id: recurringDue[0].id,
@@ -1429,14 +1501,19 @@ export default function App() {
           <div className="notice" role="status">
             <span>
               Hay una nueva versión disponible.
-              {modal || planningEditing
+              {modal || planningEditing || voucherEditing
                 ? " Guarda o cierra el formulario antes de actualizar."
                 : ""}
             </span>
             <button
               className="button secondary"
               disabled={
-                !!modal || planningEditing || busy || updating || !loaded
+                !!modal ||
+                planningEditing ||
+                voucherEditing ||
+                busy ||
+                updating ||
+                !loaded
               }
               onClick={async () => {
                 if (!window.__miDineroUpdate) return;
@@ -1487,7 +1564,8 @@ export default function App() {
               data.debts.length > 0 ||
               !!data.budgets?.length ||
               !!data.recurrents?.length ||
-              !!data.savings?.length) &&
+              !!data.savings?.length ||
+              !!data.vouchers) &&
               backupOverdue(data.lastBackupAt) && (
                 <div className="notice">
                   <span>
@@ -1507,7 +1585,9 @@ export default function App() {
             <section className="overview">
               <div className="balance-card">
                 <div className="balance-label">
-                  <span>Saldo disponible</span>
+                  <span>
+                    {hasVouchers ? "Dinero disponible" : "Saldo disponible"}
+                  </span>
                   <Wallet size={23} />
                 </div>
                 <div className="balance-number">
@@ -1559,6 +1639,24 @@ export default function App() {
                 <strong>{money(acquired)}</strong>
                 <small>Compras con TDC · Ver listado</small>
               </button>
+              {hasVouchers && (
+                <button
+                  type="button"
+                  className="stat stat-link stat-vouchers"
+                  aria-label="Ver movimientos de vales"
+                  onClick={() => {
+                    showMovements("all");
+                    setMethodFilter("Vales");
+                  }}
+                >
+                  <span className="stat-icon">
+                    <Ticket size={22} aria-hidden="true" />
+                  </span>
+                  <span>Vales disponibles</span>
+                  <strong>{money(voucherBalance(data))}</strong>
+                  <small>{data.vouchers?.name ?? "Tarjeta de vales"}</small>
+                </button>
+              )}
             </section>
             <section className="dashboard-grid">
               <div className="panel">
@@ -1606,7 +1704,12 @@ export default function App() {
         {tab === "Movimientos" && (
           <div className="movements-layout">
             <section className="panel full-panel wallet-panel">
-              <div className="wallet-balances" aria-label="Banco y efectivo">
+              <div
+                className={`wallet-balances${hasVouchers ? " has-vouchers" : ""}`}
+                aria-label={
+                  hasVouchers ? "Banco, efectivo y vales" : "Banco y efectivo"
+                }
+              >
                 <div>
                   <span className="wallet-label">
                     <Landmark size={24} aria-hidden="true" />
@@ -1621,8 +1724,17 @@ export default function App() {
                   </span>
                   <strong>{money(wallets.cash)}</strong>
                 </div>
+                {hasVouchers && (
+                  <div className="wallet-vouchers">
+                    <span className="wallet-label">
+                      <Ticket size={24} aria-hidden="true" />
+                      Vales disponibles
+                    </span>
+                    <strong>{money(voucherBalance(data))}</strong>
+                  </div>
+                )}
                 {wallets.unassigned !== 0 && (
-                  <div>
+                  <div className="wallet-unassigned">
                     <span>Sin clasificar</span>
                     <strong>{money(wallets.unassigned)}</strong>
                   </div>
@@ -1635,6 +1747,14 @@ export default function App() {
                 </p>
               )}
             </section>
+            <VoucherPanel
+              data={data}
+              mutate={mutate}
+              busy={busy}
+              currentDay={currentDay}
+              revealRequest={previewTab === tab ? 0 : voucherRequest}
+              onEditing={setVoucherEditing}
+            />
             <section className="panel full-panel movement-main">
               <PendingPanel
                 data={data}
@@ -1752,7 +1872,7 @@ export default function App() {
                               ? "Gastos"
                               : column.key === "acquired"
                                 ? "Compras TDC"
-                                : "Ingresos"}
+                                : column.label}
                             : <strong>{money(column.total)}</strong>
                           </span>
                         ))}
@@ -1760,12 +1880,32 @@ export default function App() {
                     )}
                     {typeFilter !== "all" &&
                       typeFilter !== "credit" &&
-                      filtered.length > 0 && (
+                      filtered.length > 0 &&
+                      !filtered.every(isVoucherMovement) && (
                         <p className="filtered-total">
                           {typeFilter === "transfer"
                             ? "Total trasladado"
                             : `Total de ${typeFilter === "income" ? "ingresos" : "gastos"}`}
                           : <strong>{money(filteredTotal)}</strong>
+                        </p>
+                      )}
+                    {(typeFilter === "income" || typeFilter === "expense") &&
+                      filtered.some(isVoucherMovement) && (
+                        <p className="filtered-total">
+                          {typeFilter === "income"
+                            ? "Vales recibidos"
+                            : "Vales gastados"}
+                          :{" "}
+                          <strong>
+                            {money(
+                              filtered
+                                .filter(isVoucherMovement)
+                                .reduce(
+                                  (n, m) => n + Math.round(m.amount * 100),
+                                  0,
+                                ) / 100,
+                            )}
+                          </strong>
                         </p>
                       )}
                     {tdcView && filtered.length > 0 && (
@@ -1996,6 +2136,19 @@ export default function App() {
         )}
         {tab === "Reportes" && (
           <>
+            {hasVouchers &&
+              (!methodFilter || isVoucherMethod(methodFilter)) && (
+                <section
+                  className="panel voucher-report-balance"
+                  aria-label="Saldo actual de vales"
+                >
+                  <div>
+                    <strong>Saldo actual de vales</strong>
+                    <p>Todos los movimientos registrados</p>
+                  </div>
+                  <strong>{money(voucherBalance(data))}</strong>
+                </section>
+              )}
             <section className="panel full-panel report-results">
               <p className="report-range">Periodo: {reportRange}</p>
               {groupTotals.size ? (
@@ -2360,7 +2513,7 @@ export default function App() {
                 ? "Nueva deuda"
                 : "Nuevo movimiento"
           }
-          disabled={!loaded || !!modal || planningEditing}
+          disabled={!loaded || !!modal || planningEditing || voucherEditing}
           onClick={() => {
             setError("");
             if (tab === "Apartados") {
@@ -2676,6 +2829,9 @@ export default function App() {
                                 "Tarjeta de débito",
                                 "Tarjeta de crédito",
                                 "Transferencia",
+                                ...(data.vouchers || movementMethod === "Vales"
+                                  ? ["Vales"]
+                                  : []),
                                 "Otro",
                               ].map((method) => (
                                 <option key={method}>{method}</option>

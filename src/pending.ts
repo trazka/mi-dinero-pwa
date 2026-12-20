@@ -17,9 +17,9 @@ export function savePending(data: Data, pending: PendingMovement): Data {
   if (!validPending(pending))
     throw Error("Revisa los datos del movimiento pendiente.");
   const old = data.movements.find((m) => m.id === pending.id);
-  if (old?.paymentId || old?.recurringId)
+  if (old?.paymentId || old?.recurringId || old?.voucherDepositDate)
     throw Error(
-      "Corrige este abono o recurrente desde su sección antes de dejarlo pendiente.",
+      "Corrige este abono, recurrente o depósito mensual desde su sección antes de dejarlo pendiente.",
     );
   const next = old ? removeMovement(data, pending.id) : data;
   return {

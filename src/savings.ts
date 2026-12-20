@@ -1,6 +1,7 @@
 import {
   cents,
   expenseAmount,
+  isVoucherMovement,
   today,
   validDate,
   availableWalletBalances,
@@ -21,12 +22,14 @@ export const reservedAmount = (data: Data) =>
     0,
   ) / 100;
 export const freeAmount = (data: Data) =>
-  (data.movements.reduce(
-    (sum, m) =>
-      sum +
-      Math.round((m.type === "income" ? m.amount : -expenseAmount(m)) * 100),
-    0,
-  ) -
+  (data.movements
+    .filter((m) => !isVoucherMovement(m))
+    .reduce(
+      (sum, m) =>
+        sum +
+        Math.round((m.type === "income" ? m.amount : -expenseAmount(m)) * 100),
+      0,
+    ) -
     Math.round(reservedAmount(data) * 100)) /
   100;
 export function saveSaving(

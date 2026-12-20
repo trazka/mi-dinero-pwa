@@ -1,5 +1,7 @@
 import {
   expenseAmount,
+  isVoucherMovement,
+  isVoucherMethod,
   type Movement,
   type Saving,
   type Recurring,
@@ -24,6 +26,18 @@ export function recurringMonthlyReport(recurrents: Recurring[] = []) {
       items.reduce((sum, item) => sum + Math.round(item.monthly * 100), 0) /
       100,
     paused: recurrents.length - items.length,
+    ...(items.some(({ rule }) => isVoucherMethod(rule.method))
+      ? {
+          voucherTotal:
+            items
+              .filter(({ rule }) => isVoucherMethod(rule.method))
+              .reduce((n, item) => n + Math.round(item.monthly * 100), 0) / 100,
+          moneyTotal:
+            items
+              .filter(({ rule }) => !isVoucherMethod(rule.method))
+              .reduce((n, item) => n + Math.round(item.monthly * 100), 0) / 100,
+        }
+      : {}),
   };
 }
 
@@ -32,6 +46,8 @@ export type ReportGroup = {
   expense: number;
   acquired: number;
   reserved: number;
+  voucherIncome?: number;
+  voucherExpense?: number;
 };
 export function groupReport(
   movements: Movement[],
@@ -56,6 +72,12 @@ export function groupReport(
   for (const m of movements) {
     if (m.type === "transfer") continue;
     const g = group(m.date);
+    if (isVoucherMovement(m)) {
+      const key = m.type === "income" ? "voucherIncome" : "voucherExpense";
+      g[key] =
+        (Math.round((g[key] ?? 0) * 100) + Math.round(m.amount * 100)) / 100;
+      continue;
+    }
     g.acquired += m.creditDebtId ? m.amount : 0;
     g[m.type === "income" ? "income" : "expense"] +=
       m.type === "income" ? m.amount : expenseAmount(m);

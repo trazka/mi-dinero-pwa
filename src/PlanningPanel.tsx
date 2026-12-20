@@ -6,7 +6,13 @@ import { exportDate } from "./exports";
 import MoneyInput from "./MoneyInput";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import DatePicker from "./DatePicker";
-import { money, today, type Data, type Recurring } from "./data";
+import {
+  money,
+  today,
+  isVoucherMethod,
+  type Data,
+  type Recurring,
+} from "./data";
 import {
   budgetSpent,
   registerRecurring,
@@ -185,7 +191,11 @@ export function RecurringPanel({
   function edit(rule: Recurring | null) {
     setDraft(rule);
     setExpandedId(rule?.id ?? null);
-    setMethod(rule?.method ?? "Efectivo");
+    setMethod(
+      rule && isVoucherMethod(rule.method)
+        ? "Vales"
+        : (rule?.method ?? "Efectivo"),
+    );
     setCategory(rule?.category ?? categories[0]);
   }
   async function save(e: FormEvent<HTMLFormElement>) {
@@ -270,6 +280,7 @@ export function RecurringPanel({
             "Tarjeta de débito",
             "Tarjeta de crédito",
             "Transferencia",
+            ...(data.vouchers || draft?.method === "Vales" ? ["Vales"] : []),
             "Otro",
           ].map((m) => (
             <option key={m}>{m}</option>
