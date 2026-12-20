@@ -146,16 +146,13 @@ En **Nuevo movimiento → Apartado** puedes elegir el nombre y aportar sin revel
 
 Al seleccionar un campo de captura en móvil, se ocultan temporalmente la navegación inferior y el «+» para dejar espacio al campo. El encabezado ofrece **Listo** para terminar la captura. La vista sigue la altura y posición del área visual y permite desplazar el formulario; al cerrar el teclado vuelve la navegación. El botón Listo o salir del campo devuelve la navegación, también con teclado externo.
 
-
 Las sugerencias de establecimiento/concepto aparecen en una lista propia de la app al enfocar el campo. Se filtran mientras escribes sin distinguir mayúsculas ni acentos; puedes tocar una opción, elegirla con flechas y Enter o escribir un concepto nuevo. Se comparten entre movimientos, filtros y recurrentes y se reconstruyen con los registros guardados, también sin conexión.
 
 El acceso flotante de cada sección muestra únicamente **+**, con su nombre accesible: Nuevo movimiento, Nueva deuda o Nuevo apartado. En Apartados puedes crear una meta con **+** aunque los saldos estén ocultos, o pulsar **Agregar dinero** para elegir una meta y aportar sin desbloquear los detalles.
 
-
 En **Inicio**, toca **Ingresos** o **Egresos** para abrir el listado separado con todos los registros de ese tipo. El acceso limpia filtros anteriores; usa **Desde** y **Hasta** para acotar fechas, incluidos ambos extremos. Las pestañas de Movimientos y el selector **Tipo de movimiento** de Reportes permiten cambiar de tipo. Los botones **Excel** y **PDF** exportan únicamente el listado filtrado. Egresos incluye gastos pagados y abonos; las compras vinculadas a TDC quedan fuera hasta pagarse, para coincidir con el total de Inicio. **Ver todos** vuelve al listado completo. En Movimientos, **Limpiar filtros** restablece las fechas y los criterios conservando la pestaña elegida.
 
 Al seleccionar un establecimiento o concepto de la lista de sugerencias, se carga su última categoría registrada. Se conserva la opción de cambiarla antes de guardar. Si el concepto solo existe en gastos recurrentes, se utiliza la categoría de esa programación. Escribir un concepto nuevo conserva la categoría elegida. Esto funciona tanto en movimientos como en recurrentes.
-
 
 **Deuda adquirida** muestra las compras vinculadas a TDC registradas en el periodo, separadas de ingresos y egresos. Se abre desde su tarjeta en Inicio, desde la pestaña **TDC** de Movimientos o desde **Tipo de movimiento → Deuda adquirida (TDC)** de Reportes. Admite fechas, tarjeta, categoría, concepto y exportación en Excel o PDF. Reportes incluye el total y una columna por periodo. Los pagos se contabilizan como egresos y no reducen la deuda adquirida histórica; el saldo pendiente, que sí descuenta pagos, está en Deudas. Los saldos de apertura no se atribuyen a un periodo de compra. **Limpiar filtros** aparece al final, después de todos los campos, también en Reportes.
 
@@ -163,12 +160,9 @@ Al rotar, la app vuelve a medir el marco y restablece el desplazamiento del docu
 
 En vertical, los filtros largos usan todo el ancho en pantallas de teléfono; Desde/Hasta comparten fila cuando caben y se apilan en los tamaños más estrechos. Limpiar filtros es un botón completo al final, también después de Agrupar por en Reportes. Se ajustan importes, acciones con nombres largos y formularios estrechos. La tarjeta de Seguridad y una deuda única ocupan el ancho disponible en horizontal para evitar huecos laterales. La revisión cubre las seis secciones a 320, 390 y 430 px, en claro y oscuro, y los formularios principales.
 
-
 Reportes oculta los totales y las columnas de ingresos, egresos o deuda adquirida sin datos en el resultado de los filtros. Si solo hay compras con TDC, se muestran Periodo y Deuda adquirida; el balance de efectivo aparece cuando hay ingresos o egresos. Sin resultados se conserva únicamente el aviso de que no hay datos, sin totales ni tabla vacíos.
 
-
 Movimientos se organiza con **Todos · Ingresos · Gastos · TDC · Traspasos** encima del contador. Las pestañas sustituyen su selector de tipo y cambian listado, contador, totales y exportaciones. Desde/Hasta siempre están visibles; **Más filtros** contiene búsqueda, método, tarjeta/deuda, categoría y establecimiento según el tipo elegido. Ingresos oculta deuda; TDC muestra compras y abonos de tarjetas, con filtros de tarjeta y método. Categorías y conceptos se limitan al tipo elegido. Cambiar pestaña conserva las fechas y limpia filtros avanzados para evitar criterios ocultos; **Limpiar filtros** conserva la pestaña de Movimientos. Reportes mantiene su selector de tipo y agrupación visibles, con los demás criterios en Más filtros. Los recurrentes aparecen después del listado.
-
 
 La pestaña **TDC** reúne compras y abonos de las tarjetas con etiquetas y totales separados. Las compras aumentan deuda y los abonos la reducen; el total de compras no se descuenta con los pagos. Los abonos también aparecen en Gastos como el mismo registro, sin duplicarlo. Las fechas, tarjeta, método, categoría y concepto filtran el historial; las exportaciones se llaman tdc-fecha.xlsx o tdc-fecha.pdf y distinguen operaciones. Reportes → Deuda adquirida conserva únicamente las compras del periodo. El saldo pendiente permanece en Deudas.
 
@@ -213,3 +207,11 @@ El indicador de la navegación inferior y lateral conserva la sección actual mi
 En compras con TDC, **A meses sin intereses** permite indicar de 2 a 60 meses y el primer corte de cobro. Se sugiere el corte según la tarjeta y la fecha de compra; puede ajustarse si el banco procesa la compra en otro periodo. La mensualidad se calcula en centavos, con el remanente en la última cuota. La deuda y el presupuesto incorporan el importe completo una sola vez; el disponible se reduce al abonar. Editar o quitar MSI conserva una sola compra vinculada. El respaldo JSON, Excel y PDF conservan los datos del plan; los respaldos anteriores siguen siendo válidos.
 
 **Compras a MSI**, dentro de la tarjeta, permite desplegar el calendario de cada compra. Con corte y límite configurados muestra las fechas estimadas de pago; sin esos datos muestra las fechas de corte. El pendiente al corte incorpora solo las mensualidades acumuladas hasta ese corte, junto con las compras normales y el saldo inicial, menos los abonos. El calendario muestra cuotas programadas, no un seguimiento de pagos por plan: los abonos siguen siendo generales de la tarjeta. El saldo inicial no se desglosa automáticamente en MSI. Si una compra MSI futura queda pendiente y se confirma después del primer corte previsto, este se desplaza al siguiente corte; el aviso del pendiente muestra la fecha que se usará.
+
+### Tarjeta de vales
+
+En **Movimientos → Agregar tarjeta de vales** configura el nombre y el saldo inicial. Puedes indicar un importe mensual y la próxima fecha de depósito. El aviso en Inicio y Movimientos permite confirmar el depósito cuando lo recibes, ajustar su importe real o registrar un depósito adicional. El saldo se acumula de un mes a otro; confirmar el depósito mensual avanza su próxima fecha y evita repetirlo.
+
+Para comprar, elige la categoría, el establecimiento y **Vales** como método de pago. Su saldo se muestra separado de Banco y Efectivo y no permite compras que lo dejen negativo. Los vales no forman parte del dinero libre para apartados, traspasos ni abonos a deudas. Los presupuestos de gasto sí incluyen sus compras por categoría.
+
+Reportes y exportaciones distinguen los vales recibidos y gastados de los movimientos de dinero; el saldo actual de vales incluye todo el historial y se identifica aparte del periodo filtrado. Los recurrentes con Vales tienen una suma mensual separada. El respaldo JSON conserva la cuenta, la programación y los depósitos confirmados, y se siguen aceptando respaldos anteriores.

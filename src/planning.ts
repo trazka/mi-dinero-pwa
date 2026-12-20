@@ -9,6 +9,7 @@ import {
   saveMovement,
   today,
   validDate,
+  isVoucherMethod,
   type Budget,
   type Data,
   type Debt,
@@ -209,6 +210,8 @@ export function dueRecurrents(recurrents: Recurring[] = [], date = today()) {
     .sort((a, b) => a.nextDate.localeCompare(b.nextDate));
 }
 export function saveRecurring(data: Data, r: Recurring): Data {
+  if (isVoucherMethod(r.method) && !data.vouchers)
+    throw Error("Configura primero tu tarjeta de vales en Movimientos.");
   if (
     !r.merchant.trim() ||
     r.merchant.length > 120 ||

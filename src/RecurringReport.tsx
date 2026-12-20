@@ -1,4 +1,4 @@
-import { money, type Recurring } from "./data";
+import { money, isVoucherMethod, type Recurring } from "./data";
 import { recurringMonthlyReport } from "./reports";
 
 const frequencies = { weekly: "Semanal", monthly: "Mensual", yearly: "Anual" };
@@ -8,7 +8,8 @@ export default function RecurringReport({
 }: {
   recurrents?: Recurring[];
 }) {
-  const { items, total, paused } = recurringMonthlyReport(recurrents);
+  const { items, total, paused, voucherTotal, moneyTotal } =
+    recurringMonthlyReport(recurrents);
   return (
     <details className="panel report-recurring" name="report-sections">
       <summary>Recurrentes</summary>
@@ -29,6 +30,7 @@ export default function RecurringReport({
                 <div key={rule.id}>
                   <dt>
                     {rule.merchant}
+                    {isVoucherMethod(rule.method) && <small>Vales</small>}
                     {rule.frequency !== "monthly" && (
                       <small>
                         {frequencies[rule.frequency]} · {money(rule.amount)}
@@ -47,9 +49,19 @@ export default function RecurringReport({
         )}
         <dl className="recurring-report-total">
           <div>
-            <dt>Total mensual</dt>
-            <dd>{money(total)}</dd>
+            <dt>
+              {voucherTotal === undefined
+                ? "Total mensual"
+                : "Total mensual en dinero"}
+            </dt>
+            <dd>{money(moneyTotal ?? total)}</dd>
           </div>
+          {voucherTotal !== undefined && (
+            <div>
+              <dt>Total mensual en vales</dt>
+              <dd>{money(voucherTotal)}</dd>
+            </div>
+          )}
         </dl>
         {paused > 0 && (
           <p className="helper">

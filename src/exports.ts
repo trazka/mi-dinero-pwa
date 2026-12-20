@@ -1,4 +1,9 @@
-import { expenseAmount, transferRoute, type Movement } from "./data";
+import {
+  expenseAmount,
+  transferRoute,
+  isVoucherMovement,
+  type Movement,
+} from "./data";
 
 export function exportDate(iso: string) {
   const [year, month, day] = iso.split("-");
@@ -45,10 +50,21 @@ export function movementExport(
 ): ExportTable {
   const hasMsi = movements.some((m) => m.msi);
   const income = movements.reduce(
-    (s, m) => s + (m.type === "income" ? m.amount : 0),
+    (s, m) => s + (m.type === "income" && !isVoucherMovement(m) ? m.amount : 0),
     0,
   );
-  const expense = movements.reduce((s, m) => s + expenseAmount(m), 0);
+  const expense = movements.reduce(
+    (s, m) => s + (!isVoucherMovement(m) ? expenseAmount(m) : 0),
+    0,
+  );
+  const voucherIncome =
+    movements
+      .filter((m) => isVoucherMovement(m) && m.type === "income")
+      .reduce((n, m) => n + Math.round(m.amount * 100), 0) / 100;
+  const voucherExpense =
+    movements
+      .filter((m) => isVoucherMovement(m) && m.type === "expense")
+      .reduce((n, m) => n + Math.round(m.amount * 100), 0) / 100;
   const purchases = movements.reduce(
     (s, m) => s + (m.creditDebtId ? m.amount : 0),
     0,
@@ -62,15 +78,19 @@ export function movementExport(
     0,
   );
   const kind = (m: Movement) =>
-    m.type === "transfer"
-      ? "Traspaso"
-      : m.creditPaymentDebtId
-        ? "Abono TDC"
-        : m.creditDebtId
-          ? "Compra TDC"
-          : m.type === "income"
-            ? "Ingreso"
-            : "Gasto";
+    isVoucherMovement(m)
+      ? m.type === "income"
+        ? "Depósito de vales"
+        : "Gasto con vales"
+      : m.type === "transfer"
+        ? "Traspaso"
+        : m.creditPaymentDebtId
+          ? "Abono TDC"
+          : m.creditDebtId
+            ? "Compra TDC"
+            : m.type === "income"
+              ? "Ingreso"
+              : "Gasto";
   return {
     title,
     filters,
@@ -79,6 +99,9 @@ export function movementExport(
         payments > 0 ? "Los abonos TDC ya están incluidos en Gastos." : "",
         transfers > 0
           ? "Los traspasos no son ingresos ni gastos y no cambian el dinero total."
+          : "",
+        movements.some(isVoucherMovement)
+          ? "Los vales se reportan por separado del dinero."
           : "",
       ]
         .filter(Boolean)
@@ -89,6 +112,8 @@ export function movementExport(
           ? [
               ["Ingresos", income],
               ["Gastos", expense],
+              ["Vales recibidos", voucherIncome],
+              ["Vales gastados", voucherExpense],
             ]
           : []),
         ["Compras TDC", purchases],
