@@ -45,7 +45,7 @@ for (const viewport of [
     await nav.getByRole("button", { name: "Movimientos", exact: true }).click();
     await expect(page.locator(".page-preview-content h1")).toHaveCount(0);
     await page
-      .getByRole("button", { name: "Gastos recurrentes", exact: true })
+      .getByRole("button", { name: "Recurrentes", exact: true })
       .click();
     const item = page.locator(".page .recurring-item").last();
     const summary = item.locator("summary");

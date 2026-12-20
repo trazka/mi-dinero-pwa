@@ -1,6 +1,5 @@
 import { useRevealExpanded } from "./useRevealExpanded";
 import RecurringReport from "./RecurringReport";
-import VoucherPanel from "./VoucherPanel";
 import { voucherDepositDue } from "./vouchers";
 import EditIcon from "./EditIcon";
 import MsiFields from "./MsiFields";
@@ -1747,14 +1746,6 @@ export default function App() {
                 </p>
               )}
             </section>
-            <VoucherPanel
-              data={data}
-              mutate={mutate}
-              busy={busy}
-              currentDay={currentDay}
-              revealRequest={previewTab === tab ? 0 : voucherRequest}
-              onEditing={setVoucherEditing}
-            />
             <section className="panel full-panel movement-main">
               <PendingPanel
                 data={data}
@@ -1934,6 +1925,8 @@ export default function App() {
               </div>
             </section>
             <RecurringPanel
+              voucherRequest={previewTab === tab ? 0 : voucherRequest}
+              onVoucherEditing={setVoucherEditing}
               revealRequest={recurringRequest}
               currentDay={currentDay}
               onEditing={setPlanningEditing}

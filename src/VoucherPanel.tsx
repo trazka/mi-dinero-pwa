@@ -208,6 +208,8 @@ export default function VoucherPanel({
   busy,
   currentDay,
   revealRequest,
+  createRequest = 0,
+  onSettingsClose,
   onEditing,
 }: {
   data: Data;
@@ -215,6 +217,8 @@ export default function VoucherPanel({
   busy: boolean;
   currentDay: string;
   revealRequest: number;
+  createRequest?: number;
+  onSettingsClose?: () => void;
   onEditing: (editing: boolean) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -232,6 +236,13 @@ export default function VoucherPanel({
     onEditing(expanded && (!account || editing || deposit));
   }, [expanded, account, editing, deposit, onEditing]);
   useEffect(() => () => onEditing(false), [onEditing]);
+  useEffect(() => {
+    if (createRequest > 0) {
+      setExpanded(true);
+      setEditing(true);
+      setDeposit(false);
+    }
+  }, [createRequest]);
   const month = currentDay.slice(0, 7);
   const movements = data.movements.filter(
     (m) => isVoucherMovement(m) && m.date.startsWith(month),
@@ -268,7 +279,10 @@ export default function VoucherPanel({
               data={data}
               mutate={mutate}
               busy={busy}
-              onClose={closeForm}
+              onClose={(saved) => {
+                closeForm(saved);
+                onSettingsClose?.();
+              }}
             />
           ) : (
             <>
