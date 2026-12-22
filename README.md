@@ -100,6 +100,8 @@ En iPhone, el marco de la aplicación ocupa la altura disponible: encabezado y p
 
 ## Abonos, planificación y búsqueda
 
+En Movimientos, toca Banco disponible, Efectivo disponible o Vales disponibles para registrar un ingreso o gasto con el método fijo Tarjeta de débito, Efectivo o Vales, respectivamente. Banco usa Tarjeta de débito para ambos tipos. El botón + mantiene el formulario completo con todos los tipos y métodos. Los accesos por saldo también se pueden activar con teclado y se deshabilitan mientras hay otro formulario de planificación abierto.
+
 - **Nuevo movimiento → Tipo:** ingreso, gasto, compra con TDC o abono a deuda. El abono permite elegir una deuda con saldo pendiente, usa transferencia y actualiza deuda/gasto en una única transacción. No se registra una segunda vez como gasto. Las compras con TDC siguen aumentando solo la deuda.
 - **Deudas → Editar:** cambia acreedor, vencimiento y notas conservando compras y abonos. Los importes de apertura quedan de solo lectura para proteger el historial. En tarjetas puedes configurar día de corte y día límite (ambos de 1 a 31, o ambos vacíos).
 - **Corte de tarjeta:** muestra el saldo total, pendiente estimado al último corte y límite calculado. Días que no existen se ajustan al último día del mes. Los pagos se aplican a lo más antiguo; cuando el corte ya está pagado se muestra el límite del ciclo siguiente. El cálculo usa únicamente tus registros y el saldo de apertura: no incluye intereses, comisiones ni datos del banco y no sustituye un estado de cuenta.
