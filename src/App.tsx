@@ -2031,53 +2031,57 @@ export default function App() {
                   >
                     <summary className="debt-toggle">
                       <h2>{d.creditor}</h2>
-                    </summary>
-                    <div className="panel-heading">
-                      <button
-                        className="icon-action"
-                        title="Editar deuda"
-                        aria-label={`Editar deuda ${d.creditor}`}
-                        onClick={() => {
-                          setError("");
-                          setModal({ kind: "debt", debt: d });
-                        }}
-                      >
-                        <EditIcon />
-                      </button>
-                      <span
-                        className={"pill " + (balance(d) === 0 ? "paid" : "")}
-                      >
-                        {balance(d) === 0
-                          ? "Liquidada"
-                          : (
-                                cycle
-                                  ? cycle!.amount > 0 && cycle!.due < today()
-                                  : d.due < today()
-                              )
-                            ? "Vencida"
-                            : "Pendiente"}
+                      <span className="debt-tools">
+                        <button
+                          className="icon-action"
+                          title="Editar deuda"
+                          aria-label={`Editar deuda ${d.creditor}`}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            setError("");
+                            setModal({ kind: "debt", debt: d });
+                          }}
+                        >
+                          <EditIcon />
+                        </button>
+                        <span
+                          className={"pill " + (balance(d) === 0 ? "paid" : "")}
+                        >
+                          {balance(d) === 0
+                            ? "Liquidada"
+                            : (
+                                  cycle
+                                    ? cycle!.amount > 0 && cycle!.due < today()
+                                    : d.due < today()
+                                )
+                              ? "Vencida"
+                              : "Pendiente"}
+                        </span>
                       </span>
-                    </div>
+                    </summary>
                     <p>Saldo pendiente</p>
                     <strong className="debt-number">{money(balance(d))}</strong>
-                    <progress
-                      value={
-                        d.original +
-                        (d.charges ?? []).reduce(
-                          (sum, c) => sum + c.amount,
-                          0,
-                        ) -
-                        balance(d)
-                      }
-                      max={Math.max(
-                        0.01,
-                        d.original +
+                    {d.kind !== "credit" && (
+                      <progress
+                        value={
+                          d.original +
                           (d.charges ?? []).reduce(
                             (sum, c) => sum + c.amount,
                             0,
-                          ),
-                      )}
-                    />
+                          ) -
+                          balance(d)
+                        }
+                        max={Math.max(
+                          0.01,
+                          d.original +
+                            (d.charges ?? []).reduce(
+                              (sum, c) => sum + c.amount,
+                              0,
+                            ),
+                        )}
+                      />
+                    )}
                     <div className="debt-meta">
                       <span>
                         {d.kind === "credit"
@@ -2087,19 +2091,20 @@ export default function App() {
                         {d.kind === "credit" &&
                           ` · Compras: ${money((d.charges ?? []).reduce((sum, c) => sum + c.amount, 0))}`}
                       </span>
-                      <span>
-                        {cycle ? "Límite de pago" : "Vence"}: {dateLabel(due)}{" "}
-                        {due.slice(0, 4)}
-                      </span>
+                      {!cycle && (
+                        <span>
+                          Vence: {dateLabel(due)} {due.slice(0, 4)}
+                        </span>
+                      )}
                     </div>
                     {cycle && (
                       <div className="cycle-info">
                         <p>
-                          Corte: {dateLabel(cycle!.cut)} · Límite:{" "}
-                          {dateLabel(due)}
+                          Corte: {exportDate(cycle.cut)} · Pago:{" "}
+                          {exportDate(cycle.due)}
                         </p>
                         <strong>
-                          Pendiente al corte: {money(cycle!.amount)}
+                          Por pagar este corte: {money(cycle.amount)}
                         </strong>
                         <p className="helper">
                           Estimación sin intereses ni comisiones.

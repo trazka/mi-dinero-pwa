@@ -3727,3 +3727,70 @@ li {
 .wallet-shortcut:active:not(:disabled) {
   opacity: 0.7;
 }
+
+.debt-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.debt-detail:not([open]) > .debt-toggle .debt-tools {
+  display: none;
+}
+.debt-detail[open] > .debt-toggle {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.debt-detail > .debt-toggle h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.debt-detail > .debt-number {
+  display: block;
+  margin-bottom: 14px;
+}
+.debt-detail .debt-meta {
+  margin-bottom: 14px;
+}
+.debt-detail > .precut {
+  border: 1px solid var(--native-line);
+  border-radius: 12px;
+  margin: 0 0 16px;
+  padding: 12px;
+}
+.precut > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.precut > summary::-webkit-details-marker {
+  display: none;
+}
+.precut-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 10px;
+  color: #243d32;
+  font-size: 12px;
+}
+.precut-date {
+  display: block;
+  font-size: 11px;
+  margin-top: 6px;
+}
+.precut > summary:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.precut[open] > summary {
+  margin-bottom: 12px;
+}
+
+:root[data-theme="dark"] .precut-heading {
+  color: #e1f0e6;
+}

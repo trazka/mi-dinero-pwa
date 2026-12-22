@@ -74,10 +74,15 @@ export default function CardPrecut({
           setDraft(undefined);
       }}
     >
-      <summary>Precorte estimado · {money(next.total)}</summary>
-      <p>
-        Corte: {exportDate(next.cut)} · Pago: {exportDate(next.due)}
-      </p>
+      <summary>
+        <span className="precut-heading">
+          <span>Próximo corte estimado</span>
+          <strong>{money(next.total)}</strong>
+        </span>
+        <span className="precut-date">
+          Corte: {exportDate(next.cut)} · Pago: {exportDate(next.due)}
+        </span>
+      </summary>
       <dl className="voucher-month-totals">
         <div>
           <dt>Compras del ciclo</dt>
