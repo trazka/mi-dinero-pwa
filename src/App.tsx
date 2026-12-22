@@ -108,6 +108,7 @@ type Modal =
       kind: "movement";
       movement?: Movement;
       initialType?: "saving" | "payment";
+      fixedMethod?: "Tarjeta de débito" | "Efectivo" | "Vales";
     }
   | { kind: "debt"; debt?: Debt }
   | { kind: "payment"; debt: Debt }
@@ -332,7 +333,7 @@ export default function App() {
       setMovementMethod(
         modal.movement && isVoucherMethod(modal.movement.method)
           ? "Vales"
-          : (modal.movement?.method ?? "Efectivo"),
+          : (modal.movement?.method ?? modal.fixedMethod ?? "Efectivo"),
       );
       setTransferDirection(modal.movement?.transferDirection ?? "bank-to-cash");
       setMovementCategory(modal.movement?.category ?? categories[0]);
@@ -771,7 +772,8 @@ export default function App() {
         category: get("category"),
         amount: num("amount"),
         method:
-          movementType === "credit" ? "Tarjeta de crédito" : get("method"),
+          modal.fixedMethod ??
+          (movementType === "credit" ? "Tarjeta de crédito" : get("method")),
         notes: get("notes"),
       };
       if (!cents(m.amount)) {
@@ -1710,26 +1712,81 @@ export default function App() {
                 }
               >
                 <div>
-                  <span className="wallet-label">
-                    <Landmark size={24} aria-hidden="true" />
-                    Banco disponible
-                  </span>
-                  <strong>{money(wallets.bank)}</strong>
+                  <button
+                    type="button"
+                    className="wallet-shortcut"
+                    aria-label="Registrar movimiento con Tarjeta de débito"
+                    disabled={
+                      !loaded ||
+                      busy ||
+                      !!modal ||
+                      planningEditing ||
+                      voucherEditing
+                    }
+                    onClick={() => {
+                      setError("");
+                      setModal({
+                        kind: "movement",
+                        fixedMethod: "Tarjeta de débito",
+                      });
+                    }}
+                  >
+                    <span className="wallet-label">
+                      <Landmark size={24} aria-hidden="true" />
+                      Banco disponible
+                    </span>
+                    <strong>{money(wallets.bank)}</strong>
+                  </button>
                 </div>
                 <div>
-                  <span className="wallet-label">
-                    <Banknote size={24} aria-hidden="true" />
-                    Efectivo disponible
-                  </span>
-                  <strong>{money(wallets.cash)}</strong>
+                  <button
+                    type="button"
+                    className="wallet-shortcut"
+                    aria-label="Registrar movimiento con Efectivo"
+                    disabled={
+                      !loaded ||
+                      busy ||
+                      !!modal ||
+                      planningEditing ||
+                      voucherEditing
+                    }
+                    onClick={() => {
+                      setError("");
+                      setModal({ kind: "movement", fixedMethod: "Efectivo" });
+                    }}
+                  >
+                    <span className="wallet-label">
+                      <Banknote size={24} aria-hidden="true" />
+                      Efectivo disponible
+                    </span>
+                    <strong>{money(wallets.cash)}</strong>
+                  </button>
                 </div>
                 {hasVouchers && (
                   <div className="wallet-vouchers">
-                    <span className="wallet-label">
-                      <Ticket size={24} aria-hidden="true" />
-                      Vales disponibles
-                    </span>
-                    <strong>{money(voucherBalance(data))}</strong>
+                    <button
+                      type="button"
+                      className="wallet-shortcut"
+                      aria-label="Registrar movimiento con Vales"
+                      disabled={
+                        !loaded ||
+                        busy ||
+                        !!modal ||
+                        planningEditing ||
+                        voucherEditing ||
+                        !data.vouchers
+                      }
+                      onClick={() => {
+                        setError("");
+                        setModal({ kind: "movement", fixedMethod: "Vales" });
+                      }}
+                    >
+                      <span className="wallet-label">
+                        <Ticket size={24} aria-hidden="true" />
+                        Vales disponibles
+                      </span>
+                      <strong>{money(voucherBalance(data))}</strong>
+                    </button>
                   </div>
                 )}
                 {wallets.unassigned !== 0 && (
@@ -2587,14 +2644,18 @@ export default function App() {
                     >
                       <option value="expense">Gasto</option>
                       <option value="income">Ingreso</option>
-                      <option value="credit">Compra con TDC</option>
-                      <option value="transfer">
-                        Traspaso / retiro a efectivo
-                      </option>
-                      {!modal.movement && (
+                      {!modal.fixedMethod && (
                         <>
-                          <option value="payment">Abono a deuda</option>
-                          <option value="saving">Apartado</option>
+                          <option value="credit">Compra con TDC</option>
+                          <option value="transfer">
+                            Traspaso / retiro a efectivo
+                          </option>
+                          {!modal.movement && (
+                            <>
+                              <option value="payment">Abono a deuda</option>
+                              <option value="saving">Apartado</option>
+                            </>
+                          )}
                         </>
                       )}
                     </select>
@@ -2803,10 +2864,10 @@ export default function App() {
                           </select>
                         </Field>
                         <Field label="Método de pago">
-                          {movementType === "credit" ? (
+                          {modal.fixedMethod || movementType === "credit" ? (
                             <input
                               name="method"
-                              value="Tarjeta de crédito"
+                              value={modal.fixedMethod ?? "Tarjeta de crédito"}
                               readOnly
                             />
                           ) : (
