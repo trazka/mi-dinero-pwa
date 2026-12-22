@@ -1,3 +1,4 @@
+import { validOpeningMsi, type OpeningMsi } from "./cardProjection";
 import { validMsi, type Msi } from "./installments";
 import { openDB } from "idb";
 export type Movement = {
@@ -44,6 +45,7 @@ export type Debt = {
   due: string;
   payments: Payment[];
   kind?: "credit";
+  openingMsi?: OpeningMsi[];
   cutDay?: number;
   paymentDay?: number;
   notes?: string;
@@ -537,6 +539,20 @@ export function validateBackup(input: unknown): Data {
     if ((debt.cutDay === undefined) !== (debt.paymentDay === undefined))
       return fail();
     if (debt.kind !== undefined && debt.kind !== "credit") return fail();
+    if (debt.openingMsi !== undefined) {
+      if (
+        debt.kind !== "credit" ||
+        !Array.isArray(debt.openingMsi) ||
+        debt.openingMsi.some((p) => !validOpeningMsi(p)) ||
+        new Set(debt.openingMsi.map((p) => p.id)).size !==
+          debt.openingMsi.length ||
+        debt.openingMsi.reduce(
+          (sum, p) => sum + Math.round(p.balance * 100),
+          0,
+        ) > Math.round(debt.initialBalance * 100)
+      )
+        return fail();
+    }
     if (
       debt.charges !== undefined &&
       (!Array.isArray(debt.charges) || debt.kind !== "credit")
