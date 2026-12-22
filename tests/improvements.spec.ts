@@ -66,7 +66,9 @@ test("abono desde movimiento, edición de deuda/corte y búsqueda por importe, m
   await page.getByRole("button", { name: "Guardar", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await openDebts(page);
-  await expect(page.locator(".cycle-info")).toContainText("Pendiente al corte");
+  await expect(page.locator(".cycle-info")).toContainText(
+    "Por pagar este corte",
+  );
   await openDebts(page);
   await expect(page.locator(".debt-number")).toHaveText("$100.00");
   await nav.getByRole("button", { name: "Inicio", exact: true }).click();
