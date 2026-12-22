@@ -27,11 +27,11 @@ export function validMsi(m: {
     plan.firstCut >= m.date
   );
 }
-function dateInMonth(month: string, day: number) {
+export function dateInMonth(month: string, day: number) {
   const [y, m] = month.split("-").map(Number);
   return `${month}-${String(Math.min(day, new Date(Date.UTC(y, m, 0)).getUTCDate())).padStart(2, "0")}`;
 }
-function nextMonth(month: string, offset: number) {
+export function nextMonth(month: string, offset: number) {
   const d = new Date(month + "-01T12:00:00Z");
   d.setUTCMonth(d.getUTCMonth() + offset);
   return d.toISOString().slice(0, 7);

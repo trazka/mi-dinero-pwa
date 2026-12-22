@@ -3108,19 +3108,22 @@ li {
 .msi-fields .form-grid {
   margin-top: 8px;
 }
-.msi-schedule {
+.msi-schedule,
+.precut-items {
   list-style: none;
   padding: 0;
   margin: 8px 0;
 }
-.msi-schedule li {
+.msi-schedule li,
+.precut-items li {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   padding: 6px 0;
   font-size: 12px;
 }
-.msi-schedule strong {
+.msi-schedule strong,
+.precut-items strong {
   white-space: nowrap;
 }
 

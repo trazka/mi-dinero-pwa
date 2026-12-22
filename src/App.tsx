@@ -1,3 +1,4 @@
+import CardPrecut from "./CardPrecut";
 import { useRevealExpanded } from "./useRevealExpanded";
 import RecurringReport from "./RecurringReport";
 import { voucherDepositDue } from "./vouchers";
@@ -279,6 +280,7 @@ export default function App() {
   const [savingCreating, setSavingCreating] = useState(false);
   const [planningEditing, setPlanningEditing] = useState(false);
   const [voucherEditing, setVoucherEditing] = useState(false);
+  const [creditEditing, setCreditEditing] = useState(false);
   const [movementType, setMovementType] = useState<
     Movement["type"] | "credit" | "payment" | "saving"
   >("expense");
@@ -355,7 +357,13 @@ export default function App() {
     previewContentRef,
     tab,
     tabs: tabs.map((item) => item.name),
-    blocked: !!modal || planningEditing || voucherEditing || !loaded || busy,
+    blocked:
+      !!modal ||
+      planningEditing ||
+      voucherEditing ||
+      creditEditing ||
+      !loaded ||
+      busy,
     prepare: (next) => flushSync(() => setPreviewTab(next)),
     confirm: (next) =>
       flushSync(() => {
@@ -1434,7 +1442,9 @@ export default function App() {
               <button
                 type="button"
                 className="text-button"
-                disabled={busy || planningEditing || voucherEditing}
+                disabled={
+                  busy || planningEditing || voucherEditing || creditEditing
+                }
                 onClick={() => {
                   setVoucherRequest((n) => n + 1);
                   navigate("Movimientos");
@@ -1458,7 +1468,9 @@ export default function App() {
               <button
                 type="button"
                 className="text-button"
-                disabled={busy || planningEditing || voucherEditing}
+                disabled={
+                  busy || planningEditing || voucherEditing || creditEditing
+                }
                 onClick={() => {
                   setRecurringRequest((previous) => ({
                     id: recurringDue[0].id,
@@ -1502,7 +1514,7 @@ export default function App() {
           <div className="notice" role="status">
             <span>
               Hay una nueva versión disponible.
-              {modal || planningEditing || voucherEditing
+              {modal || planningEditing || voucherEditing || creditEditing
                 ? " Guarda o cierra el formulario antes de actualizar."
                 : ""}
             </span>
@@ -1512,6 +1524,7 @@ export default function App() {
                 !!modal ||
                 planningEditing ||
                 voucherEditing ||
+                creditEditing ||
                 busy ||
                 updating ||
                 !loaded
@@ -2093,6 +2106,13 @@ export default function App() {
                         </p>
                       </div>
                     )}
+                    <CardPrecut
+                      data={data}
+                      debt={d}
+                      mutate={mutate}
+                      busy={busy}
+                      onEditing={setCreditEditing}
+                    />
                     <MsiProjection data={data} debt={d} />
                     {d.notes && <p className="helper">{d.notes}</p>}
                     <button
@@ -2563,7 +2583,13 @@ export default function App() {
                 ? "Nueva deuda"
                 : "Nuevo movimiento"
           }
-          disabled={!loaded || !!modal || planningEditing || voucherEditing}
+          disabled={
+            !loaded ||
+            !!modal ||
+            planningEditing ||
+            voucherEditing ||
+            creditEditing
+          }
           onClick={() => {
             setError("");
             if (tab === "Apartados") {

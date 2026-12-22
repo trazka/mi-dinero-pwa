@@ -1,3 +1,4 @@
+import { openingDeferredAtCut } from "./cardProjection";
 import {
   billableAtCut,
   installmentSchedule,
@@ -90,7 +91,8 @@ export function cardCycle(debt: Debt, data: Data, date = today()) {
   const outstandingAtCut = (cut: string) =>
     Math.max(
       0,
-      (Math.round(debt.initialBalance * 100) +
+      (Math.round(debt.initialBalance * 100) -
+        Math.round(openingDeferredAtCut(debt, cut) * 100) +
         purchases.reduce(
           (sum, m) => sum + Math.round(billableAtCut(m, cut, debt) * 100),
           0,
