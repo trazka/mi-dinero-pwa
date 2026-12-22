@@ -59,7 +59,10 @@ test("fechas de deuda y abono se seleccionan sin confirmación y filtros respeta
   await expect(page.getByRole("dialog")).toBeHidden();
   await openDebts(page);
   await expect(page.locator(".debt-number")).toContainText("$75.00");
-  await page.locator(".debt-detail > details > summary").click();
+  await page
+    .locator(".debt-detail > details > summary")
+    .filter({ hasText: "Historial de abonos" })
+    .click();
   await expect(page.locator(".payment")).toContainText("1 feb");
   await nav.getByRole("button", { name: "Movimientos", exact: true }).click();
   await selectAllMovements(page);

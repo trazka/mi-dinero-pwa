@@ -84,7 +84,10 @@ test("abono desde movimiento, edición de deuda/corte y búsqueda por importe, m
   await expect(page.locator(".page h1")).toHaveText("Deudas");
   await openDebts(page);
   await expect(page.locator(".debt-number")).toHaveText("$60.00");
-  await page.locator(".debt-detail > details > summary").click();
+  await page
+    .locator(".debt-detail > details > summary")
+    .filter({ hasText: "Historial de abonos" })
+    .click();
   await expect(page.locator(".payment")).toHaveCount(1);
   await nav.getByRole("button", { name: "Movimientos", exact: true }).click();
   await selectAllMovements(page);

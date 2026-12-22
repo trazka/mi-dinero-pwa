@@ -102,7 +102,10 @@ test("compra a crédito solo aumenta deuda; el abono registra el gasto y persist
   await expect(page.locator(".page h1")).toHaveText("Deudas");
   await openDebts(page);
   await expect(page.locator(".debt-number")).toHaveText("$80.00");
-  await page.locator(".debt-detail > details > summary").click();
+  await page
+    .locator(".debt-detail > details > summary")
+    .filter({ hasText: "Historial de abonos" })
+    .click();
   page.once("dialog", (d) => d.accept());
   await page
     .getByRole("button", { name: "Revertir abono de Tarjeta ficticia" })
